@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="تكوين">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a coach's clipboard — direct, numeric, no fluff
    IDEA: a calibrated gym scale / loading bar: your calories sit on a ruler around maintenance
@@ -23,7 +23,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.big{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif}
+h1,h2,h3,.big{font-family:"Alexandria","IBM Plex Sans Arabic",sans-serif}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:auto}
 header.band{padding-bottom:8px}
 h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
@@ -54,12 +54,12 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--acc);outli
 .bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:7px}
 .m em{font-style:normal;white-space:nowrap;font-variant-numeric:tabular-nums}
 .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
-.split div{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:14px}.split strong{font-size:20px;display:block;font-family:"Readex Pro"}
+.split div{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:14px}.split strong{font-size:20px;display:block;font-family:"Alexandria"}
 .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--acc2);color:var(--ink);margin-inline-start:6px;vertical-align:middle}
 .note{font-size:13px;color:var(--mut);margin-top:14px}
 .road ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .road li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:14px}
-.road li b{display:block;font-family:"Readex Pro";font-size:15px;margin-bottom:4px}
+.road li b{display:block;font-family:"Alexandria";font-size:15px;margin-bottom:4px}
 .road li.on{border-color:var(--acc);box-shadow:inset 0 -4px 0 var(--acc)}
 .road li small{color:var(--mut)}
 @media(max-width:900px){.road ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -72,11 +72,11 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center;color:var(--mut);text-decoration:none;font-size:13px;font-weight:600;border-radius:12px}
 .tabs a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs a[aria-current=page]{color:var(--acc);background:var(--acc2)}
-.next{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin-top:20px;border-radius:14px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;font-family:"Readex Pro"}
+.next{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin-top:20px;border-radius:14px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;font-family:"Alexandria"}
 .wrap{max-width:820px;margin:auto}
 .sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 4px}
 .sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:13px;color:var(--mut)}
-.sum b{display:block;font-family:"Readex Pro";font-size:19px;color:var(--ink);white-space:nowrap}
+.sum b{display:block;font-family:"Alexandria";font-size:19px;color:var(--ink);white-space:nowrap}
 .meal{margin-top:14px}
 .mh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 .mh h3{margin:0;font-size:18px}
@@ -99,8 +99,8 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 @media(max-width:520px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .prog{height:16px;border-radius:8px;background:var(--line);overflow:hidden;margin:10px 0 4px}.prog i{display:block;height:100%;background:var(--acc);border-radius:8px}
 .prog.over i{background:#d33}
-.left{font-family:"Readex Pro";font-size:clamp(34px,7vw,52px);line-height:1;color:var(--acc)}
-.addbtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:600 17px "Readex Pro",sans-serif;cursor:pointer;margin-top:14px}
+.left{font-family:"Alexandria";font-size:clamp(34px,7vw,52px);line-height:1;color:var(--acc)}
+.addbtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:600 17px "Alexandria",sans-serif;cursor:pointer;margin-top:14px}
 .panel{margin-top:12px}
 .qres{list-style:none;margin:8px 0 0;padding:0;max-height:280px;overflow:auto}
 .qres li button{width:100%;text-align:start;min-height:48px;padding:8px 10px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
@@ -140,13 +140,94 @@ details.set summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;
 .wts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--mut)}
 .wts span{background:var(--bg);border-radius:8px;padding:4px 8px;white-space:nowrap}
 .ex .ctl input.reps{width:120px}
+
+/* ===== Design v2: clean white, soft gray cards, floating pill nav ===== */
+:root{--bg:light-dark(#ffffff,#0f1012);--card:light-dark(#f4f5f7,#1b1c20);--card2:light-dark(#ffffff,#24252a);--ink:light-dark(#16181d,#f2f2f0);--mut:light-dark(#6b7079,#a3a7ae);--line:light-dark(#e8e9ec,#2c2e33);--acc:#ff5a1f;--acc2:light-dark(#fff1ea,#3a2117);--dark:light-dark(#16181d,#f2f2f0);--p:#8b6cf0;--c:#f5a623;--f:#4da3ff}
+body,h1,h2,h3,.big,.left,button,input,select,textarea{font-family:"Alexandria","IBM Plex Sans Arabic",system-ui,sans-serif}
+body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:20px;font-weight:700}
+.card{background:var(--card);border:0;border-radius:24px;padding:18px}
+.band{padding:clamp(18px,4vw,40px) max(4.5vw,16px)}
+input,select,textarea{background:var(--card2);border:1px solid var(--line);border-radius:14px}
+.seg{gap:8px}
+.seg button{border-radius:99px;border:0;background:var(--card);min-height:44px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--dark);color:var(--bg)}
+.go{border-radius:99px;background:var(--dark);color:var(--bg)}
+.swap{border-radius:99px;border:1px solid var(--line);background:var(--card2)}
+.addbtn{border-radius:99px;background:var(--acc)}
+.next{border-radius:99px}
+.tag{background:var(--acc2);color:var(--acc);font-weight:600}
+.goal{border:0;background:var(--card2);border-radius:16px}
+.goal[aria-pressed=true]{background:var(--acc2);box-shadow:inset 0 0 0 2px var(--acc)}
+.sum div{background:var(--card);border:0;border-radius:18px}
+.items li{border-top:1px solid var(--line)}
+.ex{border-top:1px solid var(--line)}
+.vid{border-radius:99px;white-space:nowrap}
+.cam{border-radius:99px;border:0;background:var(--acc2);color:var(--acc)}
+.bub.a{background:var(--card);border:0}
+.bub.u{background:var(--dark);color:var(--bg)}
+.chips button{background:var(--card);border:0}
+/* floating nav */
+.tabs{inset-inline:12px;bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:30px;background:light-dark(rgba(255,255,255,.92),rgba(27,28,32,.92));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 30px rgba(0,0,0,.08);padding:6px}
+.tabs a{background:none!important;font-size:12px;font-weight:500}
+.tabs a[aria-current=page]{color:var(--acc);font-weight:700}
+.tabs a svg{width:24px;height:24px}
+.tabs a[aria-current=page] svg{fill:var(--acc2)}
+/* home */
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top small{display:block;color:var(--mut);font-size:14px}
+.top b{font-size:24px;font-weight:700}
+.rbtn{width:52px;height:52px;border-radius:50%;border:0;background:var(--card);display:grid;place-items:center;cursor:pointer;color:var(--ink);flex:none}
+.rbtn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:52px;padding:0 18px;border-radius:99px;background:var(--acc2);color:var(--acc);font-weight:700;border:0;cursor:pointer;text-decoration:none}
+.hero2{margin-top:18px;border-radius:28px;padding:20px;background:linear-gradient(150deg,#1d1f25,#2b2320 70%,#3a2318);color:#fff;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.ring{position:relative;width:150px;height:150px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .in{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .in b{font-size:34px;font-weight:700;line-height:1}
+.ring .in small{font-size:13px;opacity:.75;margin-top:4px}
+.hero2 .mm2 div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin:9px 0;font-size:14px}
+.hero2 .mm2 i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.hero2 .mm2 .tr{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}.hero2 .mm2 div.tr{display:block}.hero2 .mm2 .tr span{display:block;height:100%;border-radius:3px}
+.hero2 .mm2 em{font-style:normal;white-space:nowrap;opacity:.9;font-size:13px}
+.hero2 .eaten{font-size:13px;opacity:.75}
+@media(max-width:380px){.hero2{grid-template-columns:minmax(0,1fr);justify-items:center}.hero2 .mm2{width:100%}}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px;margin-top:24px}
+.tile{text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;color:var(--ink);font-weight:600;font-size:15px;cursor:pointer;padding:0}
+.tile span{width:74px;height:74px;border-radius:24px;display:grid;place-items:center}
+.tile svg{width:34px;height:34px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.t1{background:#fff1ea}.t1 svg{stroke:#ff5a1f}.t2{background:#efeafe}.t2 svg{stroke:#7b5cf0}.t3{background:#e8f4ff}.t3 svg{stroke:#2f86e8}
+.t4{background:#fff6e5}.t4 svg{stroke:#e09400}.t5{background:#eaf7ef}.t5 svg{stroke:#219a52}.t6{background:#fdecef}.t6 svg{stroke:#e0405a}
+:root[data-theme=dark] .tile span,.dk .tile span{filter:brightness(.9)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:28px 0 10px}
+.sec h2{margin:0;font-size:22px}
+.sec a,.sec button{color:var(--acc);font-weight:600;text-decoration:none;background:none;border:0;font-size:14px;cursor:pointer}
+.eat{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.eat li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--card);border-radius:20px;padding:12px 14px}
+.eat li small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.eat li em{font-style:normal;font-weight:700;white-space:nowrap}
+.eat .empty{display:block;text-align:center;color:var(--mut);padding:22px}
+.dots{display:inline-flex;gap:8px;align-items:center;font-size:12px;color:var(--mut)}
+.dots i{width:7px;height:7px;border-radius:50%;display:inline-block;margin-inline-end:2px}
+/* bottom sheet */
+.sheet{position:fixed;inset:0;z-index:30}
+.sheet[hidden]{display:none}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.panel2{position:absolute;inset-inline:0;bottom:0;max-height:88vh;overflow:auto;background:var(--bg);border-radius:28px 28px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.15)}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
+.shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.shead h2{margin:0}
+.panel2 .card{background:none;padding:0;margin:0!important}
+@media(prefers-reduced-motion:no-preference){.panel2{animation:up .25s ease}@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}}
+.report{background:var(--card);border-radius:22px;padding:16px;margin-top:14px;white-space:pre-wrap;line-height:1.7}
 </style>
 </head>
 <body>
 <div class="view" id="v-calc">
 <header class="band">
-  <h1>تكوين</h1>
-  <p class="lead">بياناتك ← سعرات الثبات ← سعرات الهدف ← الماكروز. بعدها انتقل للتغذية ثم التمرين من الشريط تحت.</p>
+  <h1>حسابي</h1>
+  <p class="lead">بياناتك ← سعرات الثبات ← سعرات الهدف ← الماكروز.</p>
 </header>
 
 <main class="band grid">
@@ -190,6 +271,19 @@ details.set summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;
     <a class="next" href="#food">التالي: الجدول الغذائي ←</a>
   </section>
 </main>
+<div class="band" style="padding-top:0">
+  <details class="card set" id="aiSet">
+    <summary>ربط الذكاء الاصطناعي (لتصوير الأكل)</summary>
+    <label>المزوّد
+      <select id="aiProv"><option value="gemini">Gemini من Google (فيه استخدام مجاني)</option><option value="claude">Claude API (مدفوع حسب الاستخدام)</option></select></label>
+    <label>مفتاح API<input id="aiKey" type="password" autocomplete="off" placeholder="الصق المفتاح هنا"></label>
+    <p class="msg" id="aiHelp" style="margin-top:-4px"></p>
+    <div class="duo"><button type="button" class="go" id="aiSave">احفظ وجرّب</button><button type="button" class="swap" id="aiDel" style="min-height:52px">احذف المفتاح</button></div>
+    <p class="msg" id="aiMsg"></p>
+  </details>
+  <p class="note">المفتاح ينحفظ على جوالك فقط، ويُرسَل مباشرة لمزوّد الذكاء الاصطناعي اللي اخترته — ما يمر على GitHub ولا على أي سيرفر ثاني.</p>
+  <p class="note">المفتاح ينحفظ على جوالك فقط، ويُرسَل مباشرة لمزوّد الذكاء الاصطناعي اللي اخترته — ما يمر على GitHub ولا على أي سيرفر ثاني.</p>
+</div>
 </div>
 
 <div class="view band wrap" id="v-food" hidden>
@@ -215,15 +309,34 @@ details.set summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;
 </div>
 
 <div class="view band wrap" id="v-log" hidden>
-  <h1>سجلّ اليوم</h1>
-  <p class="lead" id="logDate"></p>
-  <section class="card" style="margin-top:14px">
-    <div class="hero"><span class="left" id="leftK">—</span><span class="unit" id="leftLbl">سعرة باقية</span></div>
-    <div class="prog" id="kProg"><i></i></div>
-    <div class="mac" id="logMac" style="margin-top:8px"></div>
+  <div class="top">
+    <div><small id="hello">أهلاً</small><b id="logDate">اليوم</b></div>
+    <div style="display:flex;gap:8px"><a class="pill" href="#coach">المستشار</a><button type="button" class="rbtn" id="srchBtn" aria-label="بحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div>
+  </div>
+  <section class="hero2" aria-label="ملخص اليوم">
+    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.14)" stroke-width="11" fill="none"/><circle id="ringArc" cx="60" cy="60" r="52" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+      <div class="in"><b id="leftK">—</b><small id="leftLbl">سعرة باقية</small></div></div>
+    <div><div class="eaten" id="eatenLbl"></div><div class="mm2" id="logMac"></div></div>
   </section>
+  <div class="tiles">
+    <button type="button" class="tile" data-m="text"><span class="t1"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg></span>اكتب</button>
+    <button type="button" class="tile" data-m="photo"><span class="t2"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>صوّر</button>
+    <button type="button" class="tile" data-m="scan"><span class="t3"><svg viewBox="0 0 24 24"><path d="M4 6v12M7 6v12M10 6v12M14 6v12M17 6v12M20 6v12"/></svg></span>باركود</button>
+    <button type="button" class="tile" data-m="search"><span class="t4"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>بحث</button>
+    <button type="button" class="tile" data-m="manual"><span class="t5"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>من الملصق</button>
+    <a class="tile" href="#food"><span class="t6"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg></span>من خطتي</a>
+  </div>
+  <div class="sec"><h2>اللي أكلته اليوم</h2><span class="dots"><span><i style="background:var(--p)"></i>بروتين</span><span><i style="background:var(--c)"></i>كارب</span><span><i style="background:var(--f)"></i>دهون</span></span></div>
+  <ul class="eat" id="logList"></ul>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="scrim" id="scrim"></div>
+  <div class="panel2" role="dialog" aria-modal="true" aria-labelledby="sheetT">
+    <div class="grab"></div>
+    <div class="shead"><h2 id="sheetT">سجّل أكل</h2><button type="button" class="swap" id="sheetX">إغلاق</button></div>
   <section class="card" style="margin-top:14px" id="quick">
-    <h2>اكتب أو صوّر اللي أكلته</h2>
+    
     <label>مثال: 280 جرام صدور دجاج، بيضتين، كوب رز
       <textarea id="qt" placeholder="280 جرام صدور دجاج، بيضتين، كوب رز"></textarea></label>
     <div class="duo"><button type="button" class="go" id="qtGo">احسب</button><label class="cam" style="margin:0">صوّر الأكل<input id="photoIn" type="file" accept="image/*" capture="environment"></label></div>
@@ -232,7 +345,6 @@ details.set summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;
     <ul class="items prev" id="qtRes"></ul>
     <button type="button" class="addbtn" id="qtAdd" hidden>أضف الكل للسجل</button>
   </section>
-  <button type="button" class="addbtn" id="openAdd">+ سجّل أكل</button>
   <section class="card panel" id="addBox" hidden>
     <div class="seg" id="addMode"><button type="button" data-v="search" aria-pressed="true">بحث</button><button type="button" data-v="scan" aria-pressed="false">باركود</button><button type="button" data-v="manual" aria-pressed="false">من الملصق</button></div>
     <div id="m-search" style="margin-top:12px">
@@ -258,20 +370,7 @@ details.set summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;
     </div>
     <div class="pick" id="pick" hidden></div>
   </section>
-  <section class="card" style="margin-top:14px">
-    <h2>اللي أكلته اليوم</h2>
-    <ul class="items log" id="logList"></ul>
-  </section>
-  <details class="card set" style="margin-top:14px" id="aiSet">
-    <summary>ربط الذكاء الاصطناعي (لتصوير الأكل)</summary>
-    <label>المزوّد
-      <select id="aiProv"><option value="gemini">Gemini من Google (فيه استخدام مجاني)</option><option value="claude">Claude API (مدفوع حسب الاستخدام)</option></select></label>
-    <label>مفتاح API<input id="aiKey" type="password" autocomplete="off" placeholder="الصق المفتاح هنا"></label>
-    <p class="msg" id="aiHelp" style="margin-top:-4px"></p>
-    <div class="duo"><button type="button" class="go" id="aiSave">احفظ وجرّب</button><button type="button" class="swap" id="aiDel" style="min-height:52px">احذف المفتاح</button></div>
-    <p class="msg" id="aiMsg"></p>
-  </details>
-  <p class="note">المفتاح ينحفظ على جوالك فقط، ويُرسَل مباشرة لمزوّد الذكاء الاصطناعي اللي اخترته — ما يمر على GitHub ولا على أي سيرفر ثاني.</p>
+  </div>
 </div>
 
 <div class="view band wrap" id="v-coach" hidden>
@@ -284,7 +383,7 @@ details.set summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;
     <p class="msg" id="wTrend"></p>
   </section>
   <div class="chips" id="chips">
-    <button type="button" data-q="حلل آخر 7 أيام: هل أنا ماشي صح على هدفي؟ وش أكبر مشكلة عندي؟">حلل أسبوعي</button>
+    <button type="button" data-local="1" data-q="حلل آخر 7 أيام: هل أنا ماشي صح على هدفي؟ وش أكبر مشكلة عندي؟">حلل أسبوعي</button>
     <button type="button" data-q="ليش ما أشوف تطور؟ راجع أكلي وتمارين ووزني وقل لي الأسباب بالترتيب.">ليش ما أتطور؟</button>
     <button type="button" data-q="راجع تماريني: هل أوزاني وتكراراتي تتحسن؟ وش أعدل؟">قيّم تماريني</button>
     <button type="button" data-q="أبي آكل الليلة من مطعم (اكتب المطعم والوجبة). كيف أوزع باقي سعراتي اليوم عشان تدخل ضمن هدفي؟">عندي عزيمة/مطعم</button>
@@ -292,15 +391,15 @@ details.set summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;
   <div class="chat" id="chat"></div>
   <div class="ask"><textarea id="askIn" placeholder="اسأل المستشار…"></textarea><button type="button" class="go" id="askGo" style="min-height:52px">أرسل</button></div>
   <p class="msg" id="askMsg"></p>
-  <p class="note">المستشار يستخدم نفس مفتاح الذكاء الاصطناعي (سجلي ← ربط الذكاء الاصطناعي). كلامه توجيه عام وتقدير، مو بديل عن طبيب أو أخصائي إذا عندك حالة صحية. <button type="button" class="swap" id="chatClear" style="min-height:36px">امسح المحادثة</button></p>
+  <p class="note">«حلل أسبوعي» يشتغل بدون ذكاء اصطناعي. الأسئلة الحرة تحتاج ربطه من «حسابي». كلامه توجيه عام وتقدير، مو بديل عن طبيب أو أخصائي إذا عندك حالة صحية. <button type="button" class="swap" id="chatClear" style="min-height:36px">امسح المحادثة</button></p>
 </div>
 
 <nav class="tabs" aria-label="التنقل">
-  <a href="#calc" data-v="calc"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h8"/></svg>الحساب</a>
-  <a href="#log" data-v="log"><svg viewBox="0 0 24 24"><path d="M9 4h6M8 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-2M9 11l2 2 4-4M9 17h6"/></svg>سجلي</a>
+  <a href="#log" data-v="log"><svg viewBox="0 0 24 24"><path d="M9 4h6M8 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-2M9 11l2 2 4-4M9 17h6"/></svg>اليوم</a>
   <a href="#food" data-v="food"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 4-3 7h3v11"/></svg>الخطة</a>
   <a href="#train" data-v="train"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg>التمرين</a>
   <a href="#coach" data-v="coach"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h0M12 11h0M15 11h0"/></svg>المستشار</a>
+  <a href="#calc" data-v="calc"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>حسابي</a>
 </nav>
 
 <script>
@@ -544,11 +643,13 @@ function addEntry(food,q){
 function renderLog(){
  const T=dayTargets();if(!T)return;const L=S.flog[today()]||[];
  const t=L.reduce((a,e)=>({k:a.k+e.k,p:a.p+e.p,c:a.c+e.c,f:a.f+e.f}),{k:0,p:0,c:0,f:0});
- $('logDate').textContent=new Date().toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'})+` — هدفك ${T.kcal.toLocaleString('en')} سعرة`;
- const left=Math.round(T.kcal-t.k);$('leftK').textContent=Math.abs(left).toLocaleString('en');$('leftLbl').textContent=left>=0?'سعرة باقية':'سعرة زيادة عن هدفك';
- const pr=$('kProg');pr.classList.toggle('over',left<0);pr.firstElementChild.style.width=Math.min(100,t.k/T.kcal*100)+'%';
- $('logMac').innerHTML=[['بروتين',t.p,T.P,'var(--p)'],['كارب',t.c,T.C,'var(--c)'],['دهون',t.f,T.F,'var(--f)']].map(([n,v,g,col])=>`<div class="m"><span>${n}</span><div class="bar"><i style="width:${Math.min(100,v/g*100)}%;background:${col}"></i></div><em>${Math.round(v)} / ${g} جم</em></div>`).join('');
- $('logList').innerHTML=L.length?L.map((e,i)=>`<li><span>${esc(e.n)}<br><small style="color:var(--mut)">${Math.round(e.q)} جم · ب ${Math.round(e.p)} · ك ${Math.round(e.c)} · د ${Math.round(e.f)}</small></span><em>${Math.round(e.k)} سعرة</em><button type="button" class="del" data-i="${i}" aria-label="حذف">×</button></li>`).join(''):'<li><span style="color:var(--mut)">ما سجّلت شي اليوم.</span></li>';
+ const h=new Date().getHours();$('hello').textContent=h<12?'صباح الخير':'مساء الخير';
+ $('logDate').textContent=new Date().toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'});
+ const left=Math.round(T.kcal-t.k);$('leftK').textContent=Math.abs(left).toLocaleString('en');$('leftLbl').textContent=left>=0?'سعرة باقية':'سعرة زيادة';
+ const fr=Math.min(1,t.k/T.kcal);const arc=$('ringArc');arc.style.strokeDashoffset=(326.7*(1-fr)).toFixed(1);arc.setAttribute('stroke',left<0?'#ff3b3b':'#ff5a1f');
+ $('eatenLbl').textContent=`أكلت ${Math.round(t.k).toLocaleString('en')} من ${T.kcal.toLocaleString('en')} سعرة`;
+ $('logMac').innerHTML=[['بروتين',t.p,T.P,'var(--p)'],['كارب',t.c,T.C,'var(--c)'],['دهون',t.f,T.F,'var(--f)']].map(([n,v,g,col])=>`<div><i style="background:${col}"></i><div class="tr"><span style="width:${Math.min(100,v/g*100)}%;background:${col}"></span></div><em>${n} ${Math.round(v)}/${g}</em></div>`).join('');
+ $('logList').innerHTML=L.length?L.map((e,i)=>`<li><span><b>${esc(e.n)}</b><small>${Math.round(e.q)} جم · <span class="dots"><span><i style="background:var(--p)"></i>${Math.round(e.p)}</span><span><i style="background:var(--c)"></i>${Math.round(e.c)}</span><span><i style="background:var(--f)"></i>${Math.round(e.f)}</span></span></small></span><em>${Math.round(e.k)} سعرة</em><button type="button" class="del" data-i="${i}" aria-label="حذف">×</button></li>`).join(''):'<li class="empty">ما سجّلت شي اليوم — اختر طريقة من فوق.</li>';
 }
 function showPick(food,q){
  sel=food;const p=$('pick');p.hidden=false;const u=food.u?` — ${food.u[1]} ≈ ${food.u[0]} جم`:'';
@@ -557,8 +658,15 @@ function showPick(food,q){
  const prev=()=>{const g=+$('pq').value||0;$('pPrev').textContent=`= ${Math.round(food.k*g/100)} سعرة · بروتين ${Math.round(food.p*g/100)} جم`};$('pq').addEventListener('input',prev);prev();
  p.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
-$('pick').addEventListener('click',e=>{if(e.target.id!=='pAdd'||!sel)return;const g=+$('pq').value;if(!(g>0))return;addEntry(sel,g);sel=null;$('pick').hidden=true;$('addBox').hidden=true;$('q').value='';$('qRes').innerHTML='';renderLog();});
-$('openAdd').addEventListener('click',()=>{$('addBox').hidden=!$('addBox').hidden;if(!$('addBox').hidden&&!$('m-search').hidden)$('q').focus();});
+$('pick').addEventListener('click',e=>{if(e.target.id!=='pAdd'||!sel)return;const g=+$('pq').value;if(!(g>0))return;addEntry(sel,g);sel=null;closeSheet();$('q').value='';$('qRes').innerHTML='';renderLog();});
+function openSheet(m){$('sheet').hidden=false;document.body.style.overflow='hidden';const txt=m==='text'||m==='photo';$('quick').hidden=!txt;$('addBox').hidden=txt;
+ $('sheetT').textContent={text:'اكتب اللي أكلته',photo:'صوّر الأكل',scan:'الباركود',search:'ابحث عن أكل',manual:'من ملصق المنتج'}[m];
+ if(!txt)setMode(m);if(m==='photo')$('photoIn').click();else if(m==='text')setTimeout(()=>$('qt').focus(),250);else if(m==='search')setTimeout(()=>$('q').focus(),250);}
+function closeSheet(){$('sheet').hidden=true;document.body.style.overflow='';$('pick').hidden=true;}
+document.querySelector('.tiles').addEventListener('click',e=>{const b=e.target.closest('button.tile');if(b)openSheet(b.dataset.m);});
+$('srchBtn').addEventListener('click',()=>openSheet('search'));
+$('scrim').addEventListener('click',closeSheet);$('sheetX').addEventListener('click',closeSheet);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet();});
 $('addMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setMode(b.dataset.v);});
 function setMode(m){$('addMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===m));for(const x of['search','scan','manual'])$('m-'+x).hidden=x!==m;$('pick').hidden=true;}
 $('q').addEventListener('input',()=>{const q=$('q').value.trim();if(!q){$('qRes').innerHTML='';return;}
@@ -643,14 +751,14 @@ function parseSeg(seg){
 let pending=[];
 function per100(it){return{src:it.src,n:it.name,k:it.kcal/it.grams*100,p:it.protein/it.grams*100,c:it.carbs/it.grams*100,f:it.fat/it.grams*100};}
 function renderPending(){
- $('qtRes').innerHTML=pending.map((x,i)=>x.miss?`<li class="miss"><span>${esc(x.raw)} — ما عرفته${S.ai.key?'':'. اكتبه بشكل ثاني أو اربط الذكاء الاصطناعي تحت'}</span><span></span><button type="button" class="del" data-i="${i}">×</button></li>`
+ $('qtRes').innerHTML=pending.map((x,i)=>x.miss?`<li class="miss"><span>${esc(x.raw)} — ما عرفته${S.ai.key?'':'. اكتبه بشكل ثاني أو اربط الذكاء الاصطناعي من «حسابي»'}</span><span></span><button type="button" class="del" data-i="${i}">×</button></li>`
   :`<li><span>${esc(x.food.n)}${x.ai?`<span class="tagai">${x.food.src==='منشور'?'حسب المنشور':'تقدير ذكاء اصطناعي'}</span>`:''}<br><small style="color:var(--mut)">${Math.round(x.food.k*x.q/100)} سعرة · ب ${Math.round(x.food.p*x.q/100)} · ك ${Math.round(x.food.c*x.q/100)} · د ${Math.round(x.food.f*x.q/100)}</small></span><input type="number" inputmode="decimal" value="${x.q}" data-i="${i}" aria-label="الجرامات"><button type="button" class="del" data-i="${i}">×</button></li>`).join('');
  const ok=pending.filter(x=>!x.miss);$('qtAdd').hidden=!ok.length;
  if(ok.length){const k=ok.reduce((a,x)=>a+x.food.k*x.q/100,0);$('qtAdd').textContent=`أضف الكل للسجل (${Math.round(k)} سعرة)`;}
 }
 $('qtRes').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null||!pending[i])return;pending[i].q=+e.target.value||0;const li=e.target.closest('li');const x=pending[i];li.querySelector('small').textContent=`${Math.round(x.food.k*x.q/100)} سعرة · ب ${Math.round(x.food.p*x.q/100)} · ك ${Math.round(x.food.c*x.q/100)} · د ${Math.round(x.food.f*x.q/100)}`;const ok=pending.filter(x=>!x.miss);$('qtAdd').textContent=`أضف الكل للسجل (${Math.round(ok.reduce((a,x)=>a+x.food.k*x.q/100,0))} سعرة)`;});
 $('qtRes').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;pending.splice(+b.dataset.i,1);renderPending();});
-$('qtAdd').addEventListener('click',()=>{for(const x of pending)if(!x.miss&&x.q>0)addEntry(x.food,x.q);pending=[];renderPending();$('qt').value='';$('photoPrev').hidden=true;$('qtMsg').textContent='انضافت ✓';renderLog();});
+$('qtAdd').addEventListener('click',()=>{for(const x of pending)if(!x.miss&&x.q>0)addEntry(x.food,x.q);pending=[];renderPending();$('qt').value='';$('photoPrev').hidden=true;$('qtMsg').textContent='الحساب تقريبي — بدون البهارات والإضافات. الوزن للأكل المطبوخ.';closeSheet();renderLog();});
 const qmsg=(t,err)=>{const m=$('qtMsg');m.textContent=t;m.classList.toggle('err',!!err);};
 $('qtGo').addEventListener('click',async()=>{const txt=$('qt').value.trim();if(!txt){$('qt').focus();return;}
  pending=[];for(const part of txt.split(/[،,\n+؛;]/)){const whole=parseSeg(part);if(!whole)continue;const bits=part.split(/\s+و(?=\S)/);
@@ -659,7 +767,7 @@ $('qtGo').addEventListener('click',async()=>{const txt=$('qt').value.trim();if(!
  if(miss.length&&S.ai.key){qmsg('أسأل الذكاء الاصطناعي عن: '+miss.map(x=>x.raw).join('، ')+'…');renderPending();
   try{const r=await aiAsk(miss.map(x=>x.raw).join('\n'),null);pending=pending.filter(x=>!x.miss).concat(r.items.map(it=>({food:per100(it),q:Math.round(it.grams),ai:1})));qmsg('الحساب تقريبي — راجع الجرامات وعدّلها إذا تبي.');}
   catch(e){qmsg('ما قدرت أوصل للذكاء الاصطناعي: '+e.message,1);}}
- else qmsg(miss.some(x=>x.rest)?'وجبات المطاعم تنحسب من بيانات المطعم المنشورة عن طريق الذكاء الاصطناعي — اربطه تحت.':miss.length?'فيه أكل ما عرفته — اكتبه بكلمة ثانية (مثلاً «رز» بدل «أرز بخاري»).':'الحساب تقريبي — راجع الجرامات وعدّلها إذا تبي.',!!miss.length);
+ else qmsg(miss.some(x=>x.rest)?'وجبات المطاعم تنحسب عن طريق الذكاء الاصطناعي — اربطه من «حسابي».':miss.length?'فيه أكل ما عرفته — اكتبه بكلمة ثانية (مثلاً «رز» بدل «أرز بخاري»).':'الحساب تقريبي — راجع الجرامات وعدّلها إذا تبي.',!!miss.length);
  renderPending();});
 
 // image -> small jpeg base64
@@ -692,7 +800,7 @@ async function aiCall({system,msgs,json}){
  const j=await r.json();if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));return(j.content||[]).map(c=>c.text||'').join('');}
 async function aiAsk(text,img){return parseJSON(await aiCall({json:true,msgs:[{role:'user',text:PROMPT+(text?'\n\nالنص: '+text:''),img}]}));}
 $('photoIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- if(!S.ai.key){qmsg('التصوير يحتاج ربط الذكاء الاصطناعي — افتح «ربط الذكاء الاصطناعي» تحت وحط المفتاح.',1);$('aiSet').open=true;$('aiSet').scrollIntoView({behavior:'smooth'});return;}
+ if(!S.ai.key){qmsg('التصوير يحتاج ربط الذكاء الاصطناعي — من «حسابي» ← ربط الذكاء الاصطناعي.',1);return;}
  try{const img=await shrink(f);$('photoPrev').src=img;$('photoPrev').hidden=false;qmsg('أحلل الصورة… (ثواني)');
   const extra=$('qt').value.trim();const r=await aiAsk(extra?('ملاحظة المستخدم عن الصورة: '+extra):'',img);
   pending=r.items.map(it=>({food:per100(it),q:Math.round(it.grams),ai:1}));renderPending();qmsg((r.note?r.note+' — ':'')+'تقدير من الصورة (±20–30%). عدّل الجرامات إذا تعرف الوزن.');}
@@ -739,8 +847,10 @@ const SYS=`أنت "مستشار تكوين": مدرب شخصي وأخصائي ت
 - اختصر: نقاط قصيرة وأرقام. استخدم **عريض** للعناوين فقط.`;
 function md(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');}
 function renderChat(){const c=$('chat');c.innerHTML=S.chat.map(m=>`<div class="bub ${m.role==='user'?'u':'a'}">${md(m.text)}</div>`).join('');}
-async function askCoach(q){
- q=q.trim();if(!q)return;if(!S.ai.key){$('askMsg').textContent='المستشار يحتاج ربط الذكاء الاصطناعي: سجلي ← ربط الذكاء الاصطناعي.';$('askMsg').classList.add('err');return;}
+async function askCoach(q,local){
+ q=q.trim();if(!q)return;
+ if(local||!S.ai.key){if(!local){$('askMsg').textContent='الأسئلة الحرة تحتاج ربط الذكاء الاصطناعي (حسابي ← ربط الذكاء الاصطناعي). التحليل الأسبوعي شغال بدونه.';$('askMsg').classList.add('err');return;}
+  S.chat.push({role:'user',text:q});S.chat.push({role:'assistant',text:localReport()});while(S.chat.length>40)S.chat.shift();save();renderChat();$('chat').lastElementChild.scrollIntoView({behavior:'smooth',block:'start'});return;}
  $('askMsg').textContent='';S.chat.push({role:'user',text:q});renderChat();$('askIn').value='';
  const w=document.createElement('div');w.className='bub a wait';w.textContent='المستشار يراجع بياناتك…';$('chat').appendChild(w);w.scrollIntoView({behavior:'smooth',block:'end'});
  $('askGo').disabled=true;
@@ -751,7 +861,7 @@ async function askCoach(q){
  while(S.chat.length>40)S.chat.shift();save();renderChat();$('askGo').disabled=false;
  const last=$('chat').lastElementChild;if(last)last.scrollIntoView({behavior:'smooth',block:'start'});}
 $('askGo').addEventListener('click',()=>askCoach($('askIn').value));
-$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset.q;if(q.includes('(اكتب')){$('askIn').value='أبي آكل الليلة من ';$('askIn').focus();return;}askCoach(q);});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset.q;if(q.includes('(اكتب')){$('askIn').value='أبي آكل الليلة من ';$('askIn').focus();return;}askCoach(q,b.dataset.local==='1'||!S.ai.key);});
 $('chatClear').addEventListener('click',()=>{S.chat=[];save();renderChat();});
 function renderWeights(){const ds=Object.keys(S.weights).sort().slice(-10);$('wList').innerHTML=ds.map(d=>`<span>${d.slice(5)}: <b>${S.weights[d]}</b></span>`).join('');
  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;const w1=avg(lastDays(7).map(d=>S.weights[d]).filter(Boolean)),w0=avg(lastDays(14).slice(7).map(d=>S.weights[d]).filter(Boolean));
@@ -759,9 +869,49 @@ function renderWeights(){const ds=Object.keys(S.weights).sort().slice(-10);$('wL
  if(S.weights[today()])$('wIn').value=S.weights[today()];}
 $('wSave').addEventListener('click',()=>{const v=+$('wIn').value;if(!(v>30&&v<300)){$('wIn').focus();return;}S.weights[today()]=v;$('wt').value=v;save();renderWeights();render();});
 
+
+/* ---------- LOCAL WEEKLY ANALYSIS (no AI) ---------- */
+function localReport(){
+ const R=calc();if(!R)return'أدخل بياناتك في «حسابي» أول.';
+ const g=S.goal;const days=lastDays(8).slice(1);// last 7 full days
+ const logged=days.filter(d=>(S.flog[d]||[]).length);
+ const tgtAvg=r10(R.t[g]);const M=macros(tgtAvg,R,g);
+ const out=[];const issues=[];const acts=[];
+ if(logged.length<3){return`**البيانات ما تكفي**\nسجّلت أكلك ${logged.length} يوم من آخر 7 أيام. أحتاج 4 أيام على الأقل عشان أحكم.\n**وش تسوي:** سجّل كل وجبة هالأسبوع — حتى التقريبية أفضل من لا شي.`;}
+ const tot=logged.map(d=>S.flog[d].reduce((a,e)=>({k:a.k+e.k,p:a.p+e.p}),{k:0,p:0}));
+ const avgK=tot.reduce((a,x)=>a+x.k,0)/tot.length,avgP=tot.reduce((a,x)=>a+x.p,0)/tot.length;
+ const diff=(avgK-tgtAvg)/tgtAvg;
+ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+ const w1=avg(lastDays(7).map(d=>S.weights[d]).filter(Boolean)),w0=avg(lastDays(14).slice(7).map(d=>S.weights[d]).filter(Boolean));
+ const dW=w1!=null&&w0!=null?w1-w0:null;
+ const exp={cut:-S.pace.cut,bulk:S.pace.bulk,recomp:0,maint:0}[g];
+ out.push(`**أرقام الأسبوع** (مؤكد من سجلك)\n- أيام مسجلة: ${logged.length}/7\n- متوسط السعرات: ${Math.round(avgK)} (هدفك ${tgtAvg}) → ${diff>=0?'+':''}${Math.round(diff*100)}%\n- متوسط البروتين: ${Math.round(avgP)} جم (هدفك ${M.p})`+(dW!=null?`\n- الوزن: ${w1.toFixed(1)} مقابل ${w0.toFixed(1)} الأسبوع اللي قبله (${dW>=0?'+':''}${dW.toFixed(2)} كجم، المتوقع لهدفك ${exp>=0?'+':''}${exp} كجم)`:'\n- الوزن: ما فيه أوزان كافية لأسبوعين (سجّل وزنك يومياً)'));
+ // calories vs weight
+ if(diff>0.08)issues.push(`تاكل أكثر من هدفك بـ${Math.round(avgK-tgtAvg)} سعرة يومياً.`),acts.push(`قلّل ${Math.round((avgK-tgtAvg)/50)*50} سعرة يومياً — أسهل شي من الزيوت والصوصات والسناكات.`);
+ else if(diff<-0.12)issues.push(`تاكل أقل من هدفك بـ${Math.round(tgtAvg-avgK)} سعرة — هذا يضر العضل والأداء${g==='cut'?'':' خصوصاً في '+GOALS.find(x=>x.k===g).n}.`),acts.push('زد أكلك لين توصل هدفك — ابدأ بكارب حول التمرين.');
+ if(dW!=null){
+  if(g==='cut'&&dW>-0.1&&diff<=0.08){issues.push('سعراتك المسجلة على الهدف لكن وزنك ما نزل.');acts.push('إما فيه أكل ما ينسجل (زيوت، مشروبات، تذوق)، أو سعرات ثباتك أقل من التقدير → نقّص 150 سعرة وراقب أسبوعين.');}
+  if(g==='cut'&&dW<-1.2*S.pace.cut-0.3){issues.push('تنزل أسرع من المخطط — خطر تخسر عضل.');acts.push('زد 150–200 سعرة.');}
+  if(g==='bulk'&&dW<0.05&&diff>=-0.05){issues.push('وزنك ما يزيد رغم الالتزام.');acts.push('زد 150 سعرة.');}
+  if(g==='bulk'&&dW>S.pace.bulk+0.3){issues.push('تزيد بسرعة — أغلبها دهون.');acts.push('نقّص 150 سعرة.');}
+  if((g==='recomp'||g==='maint')&&dW<-0.4){issues.push('وزنك ينزل وهدفك '+GOALS.find(x=>x.k===g).n+'.');acts.push('زد 150 سعرة.');}
+  if((g==='recomp'||g==='maint')&&dW>0.4){issues.push('وزنك يزيد وهدفك '+GOALS.find(x=>x.k===g).n+'.');acts.push('نقّص 150 سعرة.');}
+ }
+ if(avgP<M.p*0.85){issues.push(`البروتين ناقص ${Math.round(M.p-avgP)} جم يومياً — هذا أهم رقم لبناء/حفظ العضل.`);acts.push('أضف مصدر بروتين لكل وجبة (دجاج، بيض، زبادي يوناني، تونة، واي).');}
+ // training
+ const sess=days.filter(d=>S.wlog[d]&&Object.keys(S.wlog[d]).length).length;
+ if(sess<S.days){issues.push(`تمرنت ${sess} من ${S.days} أيام مخططة.`);acts.push('الالتزام بالأيام أهم من أي تفصيل ثاني.');}
+ const hist={};for(const d of lastDays(28).reverse())for(const[k,v]of Object.entries(S.wlog[d]||{})){const reps=String(v.r||'').split(/[^\d]+/).filter(Boolean).map(Number);const vol=(v.w||1)*(reps.reduce((a,b)=>a+b,0)||1);(hist[k]=hist[k]||[]).push(vol);}
+ let up=0,flat=0,down=0;const stall=[];for(const[k,a]of Object.entries(hist))if(a.length>=2){const x=a[a.length-1],y=a[a.length-2];if(x>y*1.01)up++;else if(x<y*0.97)down++;else{flat++;stall.push(EX[k]?.[0]||k);}}
+ if(up+flat+down){out.push(`**التمارين**\n- تحسّن: ${up} · ثابت: ${flat} · نزل: ${down} (مقارنة آخر جلستين: الوزن × التكرارات)`);if(down+flat>up){issues.push('أغلب تمارينك ما تتحسن.');acts.push('طبّق قاعدة التقدم: زد تكرار أو 2.5 كجم كل جلسة، ونم 7 ساعات+، وتأكد البروتين كافي.'+(stall.length?' ركّز على: '+stall.slice(0,3).join('، ')+'.':''));}}
+ else out.push('**التمارين**\nما فيه تسجيل كافي للأوزان والتكرارات — سجّلها في «التمرين» عشان أقدر أقيس تطورك.');
+ const verdict=issues.length===0?'**الحكم: ماشي صح ✓** — كمّل على نفس الخطة.':issues.length<=2?'**الحكم: قريب، بس فيه شي لازم يتعدل.**':'**الحكم: فيه أكثر من مشكلة — ابدأ بأولها.**';
+ return[verdict,...out,issues.length?'**المشاكل بالترتيب**\n'+issues.map((x,i)=>`${i+1}. ${x}`).join('\n'):'',acts.length?'**وش تسوي هالأسبوع**\n'+acts.map(x=>'- '+x).join('\n'):''].filter(Boolean).join('\n\n')+'\n\n(تحليل تلقائي بالقواعد — بدون ذكاء اصطناعي)';
+}
+
 /* ---------- ROUTER ---------- */
 function route(){
- const v=['calc','log','food','train','coach'].includes(location.hash.slice(1))?location.hash.slice(1):'calc';
+ const v=['calc','log','food','train','coach'].includes(location.hash.slice(1))?location.hash.slice(1):'log';
  for(const x of['calc','log','food','train','coach'])$('v-'+x).hidden=x!==v;
  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  if(v==='food')renderFood();if(v==='log')renderLog();if(v==='coach'){renderWeights();renderChat();}if(v==='train')renderTrain();if(v==='calc'){const R=calc();if(R)drawRuler(R);}
