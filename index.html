@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>تكوين</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -65,12 +65,45 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--acc);outli
 @media(max-width:900px){.road ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.res{order:-1}.goals{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s ease}}
+/* --- app shell: views + bottom tab bar --- */
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.view[hidden]{display:none!important}
+.tabs{position:fixed;inset-inline:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center;color:var(--mut);text-decoration:none;font-size:13px;font-weight:600;border-radius:12px}
+.tabs a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current=page]{color:var(--acc);background:var(--acc2)}
+.next{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin-top:20px;border-radius:14px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;font-family:"Readex Pro"}
+.wrap{max-width:820px;margin:auto}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:13px;color:var(--mut)}
+.sum b{display:block;font-family:"Readex Pro";font-size:19px;color:var(--ink);white-space:nowrap}
+.meal{margin-top:14px}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.mh h3{margin:0;font-size:18px}
+.mh small{color:var(--mut);font-size:13px;white-space:nowrap}
+.swap{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.items{list-style:none;margin:0;padding:0}
+.items li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px dashed var(--line);font-size:15px}
+.items li:first-child{border-top:0}
+.items em{font-style:normal;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mm{font-size:13px;color:var(--mut);margin-top:6px}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+.ex:first-of-type{border-top:0}
+.ex b{font-size:16px}.ex .en{font-size:13px;color:var(--mut);direction:ltr;text-align:right}
+.ex .rx{font-size:14px;color:var(--mut)}
+.ex .ctl{display:flex;gap:8px;align-items:center;grid-column:1/-1}
+.ex .ctl input{width:110px;margin:0}
+.vid{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;background:#e62117;color:#fff;text-decoration:none;font-size:14px;font-weight:600}
+.daytabs{margin:12px 0 4px}
+.tip{background:var(--acc2);border-radius:14px;padding:12px 14px;font-size:14px;margin-top:14px}
+@media(max-width:520px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
+<div class="view" id="v-calc">
 <header class="band">
   <h1>تكوين</h1>
-  <p class="lead">المرحلة 1: بياناتك ← سعرات الثبات ← سعرات الهدف (تنشيف، ريكومب، ثبات، زيادة) ← توزيع الماكروز.</p>
+  <p class="lead">بياناتك ← سعرات الثبات ← سعرات الهدف ← الماكروز. بعدها انتقل للتغذية ثم التمرين من الشريط تحت.</p>
 </header>
 
 <main class="band grid">
@@ -111,24 +144,43 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--acc);outli
     <div class="split" id="split"></div>
     <div class="mac" id="mac"></div>
     <p class="note" id="meta"></p>
+    <a class="next" href="#food">التالي: الجدول الغذائي ←</a>
   </section>
 </main>
+</div>
 
-<section class="band road" aria-label="خطة البناء">
-  <h2>خطة بناء التطبيق</h2>
-  <ol>
-    <li class="on"><b>1. السعرات والماكروز</b><small>هذه الصفحة — راجعها وأكّد الأرقام</small></li>
-    <li><b>2. الجدول الغذائي</b><small>وجبات يومية بالجرامات، بدائل، تبديل وجبة بضغطة</small></li>
-    <li><b>3. جدول Full Body</b><small>4 أيام، مجموعات، تكرارات، أوزان، تحميل تدريجي</small></li>
-    <li><b>4. المدرب الذكي</b><small>تعطيه هدفك فيبني ويعدّل الجداول ويتابع تقدمك</small></li>
-    <li><b>5. الفيديوهات والمتابعة</b><small>رابط يوتيوب لكل تمرين، تسجيل الأوزان والقياسات</small></li>
-  </ol>
-</section>
+<div class="view band wrap" id="v-food" hidden>
+  <h1>الجدول الغذائي</h1>
+  <p class="lead" id="foodLead"></p>
+  <label style="margin-top:14px">عدد الوجبات
+    <div class="seg" id="meals"><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div>
+  </label>
+  <div class="seg" id="dayType"><button type="button" data-v="train">يوم تمرين</button><button type="button" data-v="rest">يوم راحة</button></div>
+  <div class="sum" id="foodSum"></div>
+  <div id="mealList"></div>
+  <p class="note">الكميات بالجرامات <b>للأكل المطبوخ</b> (الرز والدجاج بعد الطبخ). القيم الغذائية <b>تقدير</b> من جداول عامة — الفرق المقبول ±5% من الهدف. اضغط «بدّل» لتغيير الوجبة، والكميات تتعدل تلقائياً على ماكروزك.</p>
+  <a class="next" href="#train">التالي: جدول التمرين ←</a>
+</div>
+
+<div class="view band wrap" id="v-train" hidden>
+  <h1>جدول Full Body</h1>
+  <p class="lead" id="trainLead"></p>
+  <div class="seg daytabs" id="dayTabs"></div>
+  <section class="card" id="exList" style="margin-top:12px"></section>
+  <div class="tip"><b>قاعدة التقدم:</b> إذا كمّلت كل المجموعات بأعلى رقم تكرار، زِد الوزن المرة الجاية (2.5 كجم للتمارين المركبة، 1–2 كجم للعزل). اترك 1–2 تكرار في الخزان (RIR) — لا تتمرن للفشل في التمارين الثقيلة. سجّل وزنك في الخانة وينحفظ.</div>
+  <p class="note">افتراض: نادي فيه أجهزة كاملة. زر الفيديو يفتح بحث يوتيوب عن طريقة أداء التمرين.</p>
+</div>
+
+<nav class="tabs" aria-label="التنقل">
+  <a href="#calc" data-v="calc"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h8"/></svg>الحساب</a>
+  <a href="#food" data-v="food"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 4-3 7h3v11"/></svg>التغذية</a>
+  <a href="#train" data-v="train"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg>التمرين</a>
+</nav>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-const S={sex:'m',days:4,goal:'recomp',pace:{cut:0.5,bulk:0.25}};
+const S={sex:'m',days:4,goal:'recomp',pace:{cut:0.5,bulk:0.25},meals:4,dayType:'train',mopt:{},tday:0,logs:{}};
 const GOALS=[
  {k:'cut',n:'تنشيف',d:'نزول دهون'},
  {k:'recomp',n:'ريكومب',d:'دهون↓ عضل↑'},
@@ -211,6 +263,136 @@ $('goals').addEventListener('click',e=>{const b=e.target.closest('.goal');if(!b)
 $('pace').addEventListener('change',e=>{S.pace[S.goal]=+e.target.value;render();});
 const ro=new ResizeObserver(()=>{const R=calc();if(R)drawRuler(R);});ro.observe($('ruler'));
 render();
+
+/* ---------- FOOD ---------- */
+// per 100 g (cooked where relevant) — estimates from standard food tables
+const F={
+ chicken:{n:'صدر دجاج مشوي',p:31,c:0,f:3.6,k:165},
+ beef:{n:'لحم بقري قليل الدهن',p:26,c:0,f:10,k:200},
+ fish:{n:'سلمون مشوي',p:22,c:0,f:12,k:206},
+ hamour:{n:'سمك هامور/أبيض مشوي',p:24,c:0,f:2,k:118},
+ tuna:{n:'تونة بالماء (مصفّاة)',p:26,c:0,f:1,k:116},
+ eggs:{n:'بيض كامل',p:12.6,c:0.7,f:9.5,k:143,u:[50,'بيضة'],max:200},
+ whites:{n:'بياض بيض',p:11,c:0.7,f:0.2,k:52},
+ yogurt:{n:'زبادي يوناني قليل الدسم',p:10,c:3.6,f:0.4,k:59},
+ whey:{n:'بروتين واي',p:80,c:8,f:5,k:400,u:[30,'سكوب'],max:60},
+ rice:{n:'رز أبيض مطبوخ',p:2.7,c:28,f:0.3,k:130},
+ potato:{n:'بطاطس مسلوقة',p:1.9,c:20,f:0.1,k:87},
+ oats:{n:'شوفان',p:16.9,c:66,f:6.9,k:389},
+ bread:{n:'خبز بر',p:13,c:41,f:3.4,k:247},
+ pasta:{n:'مكرونة مطبوخة',p:5.8,c:31,f:0.9,k:158},
+ dates:{n:'تمر',p:1.8,c:75,f:0.2,k:277,u:[8,'تمرة']},
+ banana:{n:'موز',p:1.1,c:23,f:0.3,k:89},
+ oil:{n:'زيت زيتون',p:0,c:0,f:100,k:884},
+ almonds:{n:'لوز',p:21,c:22,f:50,k:579},
+ pb:{n:'زبدة فول سوداني',p:25,c:20,f:50,k:588},
+ avocado:{n:'أفوكادو',p:2,c:9,f:15,k:160},
+ salad:{n:'سلطة خضار',p:1,c:4,f:0,k:20},
+ veg:{n:'خضار مطبوخة',p:2,c:7,f:0.3,k:35}};
+const SLOTS={
+ bf:{n:'الفطور',w:1,o:[{p:'eggs',p2:'whites',c:'oats',x:[['banana',80]]},{p:'yogurt',c:'oats',f:'almonds',x:[['banana',80]]},{p:'eggs',p2:'whites',c:'bread',f:'avocado'}]},
+ lunch:{n:'الغداء',w:1.2,o:[{p:'chicken',c:'rice',f:'oil',x:[['salad',150]]},{p:'beef',c:'rice',x:[['salad',150]]},{p:'hamour',c:'potato',f:'oil',x:[['salad',150]]},{p:'chicken',c:'pasta',f:'oil',x:[['veg',100]]}]},
+ dinner:{n:'العشاء',w:1,o:[{p:'fish',c:'potato',x:[['veg',100]]},{p:'chicken',c:'bread',f:'avocado',x:[['salad',100]]},{p:'tuna',c:'rice',f:'oil',x:[['salad',100]]},{p:'beef',c:'potato',x:[['veg',100]]}]},
+ s1:{n:'سناك',w:0.6,o:[{p:'whey',c:'dates',f:'almonds'},{p:'yogurt',c:'banana',f:'pb'},{p:'yogurt',c:'oats',f:'almonds'}]},
+ s2:{n:'سناك 2',w:0.6,o:[{p:'yogurt',c:'dates',f:'almonds'},{p:'whey',c:'banana',f:'pb'},{p:'tuna',c:'bread'}]}};
+const PLAN={3:['bf','lunch','dinner'],4:['bf','lunch','s1','dinner'],5:['bf','s1','lunch','s2','dinner']};
+const r5=x=>Math.max(0,Math.round(x/5)*5);
+
+function solveMeal(o,T){
+ const g={};for(const k of['p','p2','c','f'])if(o[k])g[k]=0;
+ const ex=(o.x||[]).map(([k,q])=>[k,q]);
+ const tot=()=>{let P=0,C=0,Fa=0;for(const[k,q]of ex){P+=F[k].p*q/100;C+=F[k].c*q/100;Fa+=F[k].f*q/100}
+  for(const k in g){const d=F[o[k]];P+=d.p*g[k]/100;C+=d.c*g[k]/100;Fa+=d.f*g[k]/100}return{P,C,F:Fa}};
+ for(let it=0;it<6;it++){
+  let t=tot();if(o.c)g.c=Math.max(0,g.c+(T.C-t.C)/F[o.c].c*100);
+  t=tot();const needP=T.P-t.P;
+  if(o.p){let add=needP/F[o.p].p*100;let np=Math.max(0,g.p+add);const mx=F[o.p].max;
+   if(mx&&np>mx&&o.p2){g.p=mx;t=tot();g.p2=Math.max(0,g.p2+(T.P-t.P)/F[o.p2].p*100)}else g.p=mx?Math.min(np,mx):np}
+  t=tot();if(o.f)g.f=Math.max(0,g.f+(T.F-t.F)/F[o.f].f*100);
+ }
+ const items=[];for(const k of['p','p2','c','f'])if(o[k]&&g[k]>0){const d=F[o[k]];let q=d.u?Math.max(d.u[0],Math.round(g[k]/d.u[0])*d.u[0]):(o[k]==='oil'?Math.max(5,Math.round(g[k])):r5(g[k]));items.push([o[k],q])}
+ for(const e of ex)items.push(e);
+ let P=0,C=0,Fa=0,K=0;for(const[k,q]of items){const d=F[k];P+=d.p*q/100;C+=d.c*q/100;Fa+=d.f*q/100;K+=d.k*q/100}
+ return{items,P,C,F:Fa,K};
+}
+function dayTargets(){
+ const R=calc();if(!R)return null;let kcal=R.t[S.goal];const M=macros(r10(kcal),R,S.goal);
+ if(S.goal==='recomp'){const d=S.days,tr=R.tdee*1.03,rest=(kcal*7-tr*d)/(7-d);kcal=S.dayType==='train'?tr:rest;}
+ kcal=r10(kcal);const c=Math.max(50,(kcal-M.p*4-M.f*9)/4);
+ return{kcal,P:M.p,C:Math.round(c),F:M.f};
+}
+function renderFood(){
+ const T=dayTargets();if(!T)return;const g=GOALS.find(x=>x.k===S.goal);
+ $('foodLead').textContent=`هدفك: ${g.n} — ${T.kcal.toLocaleString('en')} سعرة${S.goal==='recomp'?(S.dayType==='train'?' (يوم تمرين)':' (يوم راحة)'):''}.`;
+ document.querySelectorAll('#meals button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==S.meals));
+ const dt=$('dayType');dt.hidden=S.goal!=='recomp';dt.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.dayType));
+ const slots=PLAN[S.meals];const W=slots.reduce((a,k)=>a+SLOTS[k].w,0);
+ let tP=0,tC=0,tF=0,tK=0;
+ $('mealList').innerHTML=slots.map(k=>{const sl=SLOTS[k];const i=(S.mopt[k]||0)%sl.o.length;const w=sl.w/W;
+  const m=solveMeal(sl.o[i],{P:T.P*w,C:T.C*w,F:T.F*w});tP+=m.P;tC+=m.C;tF+=m.F;tK+=m.K;
+  return `<section class="card meal"><div class="mh"><h3>${sl.n}</h3><button type="button" class="swap" data-s="${k}">بدّل ↻</button></div><ul class="items">${m.items.map(([f,q])=>{const d=F[f];const u=d.u?` (${Math.round(q/d.u[0])} ${d.u[1]})`:'';return `<li><span>${d.n}</span><em>${q} جم${u}</em></li>`}).join('')}</ul><div class="mm">${Math.round(m.K)} سعرة · بروتين ${Math.round(m.P)} · كارب ${Math.round(m.C)} · دهون ${Math.round(m.F)}</div></section>`}).join('');
+ const pct=(a,b)=>`<small style="display:block;font-size:12px">${Math.round(a)} / ${b}</small>`;
+ $('foodSum').innerHTML=`<div>السعرات<b>${Math.round(tK).toLocaleString('en')}</b>${pct(tK,T.kcal)}</div><div>بروتين<b>${Math.round(tP)} جم</b>${pct(tP,T.P)}</div><div>كارب<b>${Math.round(tC)} جم</b>${pct(tC,T.C)}</div><div>دهون<b>${Math.round(tF)} جم</b>${pct(tF,T.F)}</div>`;
+}
+$('meals').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.meals=+b.dataset.v;save();renderFood();});
+$('dayType').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.dayType=b.dataset.v;save();renderFood();});
+$('mealList').addEventListener('click',e=>{const b=e.target.closest('.swap');if(!b)return;const k=b.dataset.s;S.mopt[k]=((S.mopt[k]||0)+1)%SLOTS[k].o.length;save();renderFood();});
+
+/* ---------- TRAINING ---------- */
+const EX={
+ squat:['سكوات بالبار','Barbell Back Squat','3 × 6–8','2–3 د'],
+ bench:['بنش برس بالبار','Barbell Bench Press','3 × 6–8','2–3 د'],
+ row:['تجديف بالبار','Barbell Bent Over Row','3 × 8–10','2 د'],
+ rdl:['رفعة رومانية','Romanian Deadlift','3 × 8–10','2 د'],
+ lat:['رفرفة جانبية','Dumbbell Lateral Raise','3 × 12–15','60 ث'],
+ crunch:['كرنش بالكيبل','Cable Crunch','3 × 12–15','60 ث'],
+ dead:['رفعة ميتة','Conventional Deadlift','3 × 5','3 د'],
+ ohp:['ضغط أكتاف واقف','Overhead Press','3 × 6–8','2 د'],
+ pulldown:['سحب أمامي','Lat Pulldown','3 × 8–12','90 ث'],
+ bss:['سكوات بلغاري','Bulgarian Split Squat','3 × 8–10 لكل رجل','90 ث'],
+ curl:['بايسبس دمبل مائل','Incline Dumbbell Curl','2 × 10–12','60 ث'],
+ push:['ترايسبس كيبل','Triceps Pushdown','2 × 10–12','60 ث'],
+ legpress:['ليق برس','Leg Press','3 × 10–12','2 د'],
+ incdb:['ضغط صدر عالي دمبل','Incline Dumbbell Press','3 × 8–10','2 د'],
+ csrow:['تجديف مع سند صدر','Chest Supported Row','3 × 10–12','90 ث'],
+ legcurl:['ثني أرجل','Seated Leg Curl','3 × 10–12','60 ث'],
+ face:['فيس بول','Face Pull','3 × 12–15','60 ث'],
+ plank:['بلانك','Plank','3 × 45 ث','45 ث'],
+ hack:['هاك سكوات','Hack Squat','3 × 8–10','2 د'],
+ dbbench:['بنش دمبل','Dumbbell Bench Press','3 × 8–10','2 د'],
+ pullup:['عقلة','Pull Up','3 × أقصى عدد (6–10)','2 د'],
+ thrust:['هيب ثرست','Barbell Hip Thrust','3 × 8–10','90 ث'],
+ hammer:['هامر كيرل','Hammer Curl','2 × 10–12','60 ث'],
+ ohtri:['ترايسبس فوق الرأس','Overhead Cable Triceps Extension','2 × 10–12','60 ث']};
+const DAYS=[
+ {n:'A',f:'قوة: سكوات + بنش',e:['squat','bench','row','rdl','lat','crunch']},
+ {n:'B',f:'قوة: ديدلفت + أكتاف',e:['dead','ohp','pulldown','bss','curl','push']},
+ {n:'C',f:'حجم: أجهزة',e:['legpress','incdb','csrow','legcurl','face','plank']},
+ {n:'D',f:'حجم: أوزان حرة',e:['hack','dbbench','pullup','thrust','hammer','ohtri']}];
+const SCHED={3:['الأحد','الثلاثاء','الخميس'],4:['الأحد','الاثنين','الأربعاء','الخميس'],5:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس']};
+function plan(){return S.days===3?[0,1,2]:S.days===4?[0,1,2,3]:[0,1,2,3,0]}
+function renderTrain(){
+ const p=plan();if(S.tday>=p.length)S.tday=0;const sch=SCHED[S.days];
+ $('trainLead').textContent=`${S.days} أيام في الأسبوع — اقتراح: ${sch.join('، ')}. كل يوم يشغّل الجسم كامل بتركيز مختلف.`;
+ $('dayTabs').innerHTML=p.map((d,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===S.tday}">${sch[i]}<br><small>${DAYS[d].n}</small></button>`).join('');
+ const D=DAYS[p[S.tday]];
+ $('exList').innerHTML=`<h2>يوم ${D.n} — ${D.f}</h2>`+D.e.map(k=>{const[a,en,rx,rest]=EX[k];const v=S.logs[k]??'';
+  return `<div class="ex"><div><b>${a}</b><div class="en">${en}</div></div><div class="rx">${rx}<br><small>راحة ${rest}</small></div>
+  <div class="ctl"><input type="number" inputmode="decimal" step="0.5" min="0" placeholder="الوزن كجم" data-k="${k}" value="${v}" aria-label="آخر وزن ${a}"><a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(en+' proper form')}" target="_blank" rel="noopener">▶ فيديو</a></div></div>`}).join('');
+}
+$('dayTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tday=+b.dataset.i;save();renderTrain();});
+$('exList').addEventListener('input',e=>{const i=e.target.closest('input[data-k]');if(!i)return;if(i.value==='')delete S.logs[i.dataset.k];else S.logs[i.dataset.k]=+i.value;save();});
+
+/* ---------- ROUTER ---------- */
+function route(){
+ const v=['calc','food','train'].includes(location.hash.slice(1))?location.hash.slice(1):'calc';
+ for(const x of['calc','food','train'])$('v-'+x).hidden=x!==v;
+ document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+ if(v==='food')renderFood();if(v==='train')renderTrain();if(v==='calc'){const R=calc();if(R)drawRuler(R);}
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+route();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 }
 </script>
