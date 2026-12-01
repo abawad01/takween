@@ -68,7 +68,7 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--acc);outli
 /* --- app shell: views + bottom tab bar --- */
 body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .view[hidden]{display:none!important}
-.tabs{position:fixed;inset-inline:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;inset-inline:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 .tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center;color:var(--mut);text-decoration:none;font-size:13px;font-weight:600;border-radius:12px}
 .tabs a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs a[aria-current=page]{color:var(--acc);background:var(--acc2)}
@@ -97,6 +97,26 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .daytabs{margin:12px 0 4px}
 .tip{background:var(--acc2);border-radius:14px;padding:12px 14px;font-size:14px;margin-top:14px}
 @media(max-width:520px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.prog{height:16px;border-radius:8px;background:var(--line);overflow:hidden;margin:10px 0 4px}.prog i{display:block;height:100%;background:var(--acc);border-radius:8px}
+.prog.over i{background:#d33}
+.left{font-family:"Readex Pro";font-size:clamp(34px,7vw,52px);line-height:1;color:var(--acc)}
+.addbtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:600 17px "Readex Pro",sans-serif;cursor:pointer;margin-top:14px}
+.panel{margin-top:12px}
+.qres{list-style:none;margin:8px 0 0;padding:0;max-height:280px;overflow:auto}
+.qres li button{width:100%;text-align:start;min-height:48px;padding:8px 10px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.qres li button small{color:var(--mut);white-space:nowrap}
+.pick{background:var(--bg);border-radius:12px;padding:12px;margin-top:10px}
+.pick b{display:block;margin-bottom:6px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.go{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font:inherit;font-weight:600;cursor:pointer}
+.cam{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border:2px dashed var(--acc);border-radius:14px;color:var(--ink);font-weight:600;cursor:pointer;margin-top:6px}
+.cam input{display:none}
+.msg{font-size:14px;margin-top:8px;color:var(--mut)}
+.msg.err{color:#d33}
+.log li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center}
+.del{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--mut);font-size:18px;cursor:pointer;line-height:1}
+.ate{margin-inline-start:6px}.ate:disabled{color:var(--acc);border-color:var(--acc)}
+.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
 </style>
 </head>
 <body>
@@ -171,16 +191,58 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   <p class="note">افتراض: نادي فيه أجهزة كاملة. زر الفيديو يفتح بحث يوتيوب عن طريقة أداء التمرين.</p>
 </div>
 
+<div class="view band wrap" id="v-log" hidden>
+  <h1>سجلّ اليوم</h1>
+  <p class="lead" id="logDate"></p>
+  <section class="card" style="margin-top:14px">
+    <div class="hero"><span class="left" id="leftK">—</span><span class="unit" id="leftLbl">سعرة باقية</span></div>
+    <div class="prog" id="kProg"><i></i></div>
+    <div class="mac" id="logMac" style="margin-top:8px"></div>
+  </section>
+  <button type="button" class="addbtn" id="openAdd">+ سجّل أكل</button>
+  <section class="card panel" id="addBox" hidden>
+    <div class="seg" id="addMode"><button type="button" data-v="search" aria-pressed="true">بحث</button><button type="button" data-v="scan" aria-pressed="false">باركود</button><button type="button" data-v="manual" aria-pressed="false">من الملصق</button></div>
+    <div id="m-search" style="margin-top:12px">
+      <label>اكتب اسم الأكل<input id="q" type="search" placeholder="بيض، تونة، كورن فليكس…" autocomplete="off"></label>
+      <ul class="qres" id="qRes"></ul>
+    </div>
+    <div id="m-scan" hidden style="margin-top:12px">
+      <label class="cam">صوّر الباركود<input id="camIn" type="file" accept="image/*" capture="environment"></label>
+      <div class="prow" style="margin-top:12px"><label style="margin:0">أو اكتب رقم الباركود<input id="codeIn" inputmode="numeric" placeholder="628…"></label><button type="button" class="go" id="codeGo">بحث</button></div>
+      <p class="msg" id="scanMsg">قرّب الكاميرا من الباركود بحيث يكون واضح ومستقيم.</p>
+    </div>
+    <div id="m-manual" hidden style="margin-top:12px">
+      <p class="msg" style="margin-top:0">انقل الأرقام من جدول القيم الغذائية على المنتج <b>لكل 100 جم</b>. ينحفظ المنتج وتلقاه في البحث المرة الجاية.</p>
+      <label>اسم المنتج<input id="mn" placeholder="مثلاً: كورن فليكس كيلوقز"></label>
+      <div class="grid4">
+        <label>سعرات /100جم<input id="mk" type="number" inputmode="decimal"></label>
+        <label>بروتين جم<input id="mp" type="number" inputmode="decimal"></label>
+        <label>كارب جم<input id="mc" type="number" inputmode="decimal"></label>
+        <label>دهون جم<input id="mf" type="number" inputmode="decimal"></label>
+      </div>
+      <input id="mcode" type="hidden">
+      <button type="button" class="go" id="mSave" style="width:100%">احفظ واختر الكمية</button>
+    </div>
+    <div class="pick" id="pick" hidden></div>
+  </section>
+  <section class="card" style="margin-top:14px">
+    <h2>اللي أكلته اليوم</h2>
+    <ul class="items log" id="logList"></ul>
+  </section>
+  <p class="note">التصوير الذكي للوجبة (يتعرف على الأكل من الصورة) يحتاج ربط بالذكاء الاصطناعي — هذا الخطوة الجاية بعد موافقتك.</p>
+</div>
+
 <nav class="tabs" aria-label="التنقل">
   <a href="#calc" data-v="calc"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h8"/></svg>الحساب</a>
-  <a href="#food" data-v="food"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 4-3 7h3v11"/></svg>التغذية</a>
+  <a href="#log" data-v="log"><svg viewBox="0 0 24 24"><path d="M9 4h6M8 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-2M9 11l2 2 4-4M9 17h6"/></svg>سجلي</a>
+  <a href="#food" data-v="food"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 4-3 7h3v11"/></svg>الخطة</a>
   <a href="#train" data-v="train"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg>التمرين</a>
 </nav>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-const S={sex:'m',days:4,goal:'recomp',pace:{cut:0.5,bulk:0.25},meals:4,dayType:'train',mopt:{},tday:0,logs:{}};
+const S={sex:'m',days:4,goal:'recomp',pace:{cut:0.5,bulk:0.25},meals:4,dayType:'train',mopt:{},tday:0,logs:{},flog:{},custom:[]};
 const GOALS=[
  {k:'cut',n:'تنشيف',d:'نزول دهون'},
  {k:'recomp',n:'ريكومب',d:'دهون↓ عضل↑'},
@@ -288,7 +350,22 @@ const F={
  pb:{n:'زبدة فول سوداني',p:25,c:20,f:50,k:588},
  avocado:{n:'أفوكادو',p:2,c:9,f:15,k:160},
  salad:{n:'سلطة خضار',p:1,c:4,f:0,k:20},
- veg:{n:'خضار مطبوخة',p:2,c:7,f:0.3,k:35}};
+ veg:{n:'خضار مطبوخة',p:2,c:7,f:0.3,k:35},
+ cornflakes:{n:'كورن فليكس',p:7.5,c:84,f:0.4,k:357},
+ milk:{n:'حليب كامل الدسم',p:3.2,c:4.8,f:3.3,k:61},
+ milklow:{n:'حليب قليل الدسم',p:3.4,c:5,f:1,k:42},
+ laban:{n:'لبن (روب)',p:3.3,c:4.6,f:1.5,k:45},
+ labneh:{n:'لبنة',p:6,c:4,f:16,k:180},
+ cheddar:{n:'جبنة شيدر',p:25,c:1.3,f:33,k:403},
+ cottage:{n:'جبنة قريش',p:11,c:3.4,f:4.3,k:98},
+ foul:{n:'فول مدمس',p:7.6,c:19.7,f:0.4,k:110},
+ hummus:{n:'حمص (مهروس)',p:8,c:14,f:10,k:166},
+ whitebread:{n:'خبز أبيض/صامولي',p:9,c:49,f:3.2,k:265},
+ apple:{n:'تفاح',p:0.3,c:14,f:0.2,k:52},
+ honey:{n:'عسل',p:0.3,c:82,f:0,k:304},
+ butter:{n:'زبدة',p:0.9,c:0.1,f:81,k:717},
+ kabsa:{n:'كبسة دجاج (رز + دجاج)',p:9,c:20,f:6,k:170},
+ shawarma:{n:'ساندويتش شاورما دجاج',p:11,c:22,f:9,k:215}};
 const SLOTS={
  bf:{n:'الفطور',w:1,o:[{p:'eggs',p2:'whites',c:'oats',x:[['banana',80]]},{p:'yogurt',c:'oats',f:'almonds',x:[['banana',80]]},{p:'eggs',p2:'whites',c:'bread',f:'avocado'}]},
  lunch:{n:'الغداء',w:1.2,o:[{p:'chicken',c:'rice',f:'oil',x:[['salad',150]]},{p:'beef',c:'rice',x:[['salad',150]]},{p:'hamour',c:'potato',f:'oil',x:[['salad',150]]},{p:'chicken',c:'pasta',f:'oil',x:[['veg',100]]}]},
@@ -329,8 +406,8 @@ function renderFood(){
  const slots=PLAN[S.meals];const W=slots.reduce((a,k)=>a+SLOTS[k].w,0);
  let tP=0,tC=0,tF=0,tK=0;
  $('mealList').innerHTML=slots.map(k=>{const sl=SLOTS[k];const i=(S.mopt[k]||0)%sl.o.length;const w=sl.w/W;
-  const m=solveMeal(sl.o[i],{P:T.P*w,C:T.C*w,F:T.F*w});tP+=m.P;tC+=m.C;tF+=m.F;tK+=m.K;
-  return `<section class="card meal"><div class="mh"><h3>${sl.n}</h3><button type="button" class="swap" data-s="${k}">بدّل ↻</button></div><ul class="items">${m.items.map(([f,q])=>{const d=F[f];const u=d.u?` (${Math.round(q/d.u[0])} ${d.u[1]})`:'';return `<li><span>${d.n}</span><em>${q} جم${u}</em></li>`}).join('')}</ul><div class="mm">${Math.round(m.K)} سعرة · بروتين ${Math.round(m.P)} · كارب ${Math.round(m.C)} · دهون ${Math.round(m.F)}</div></section>`}).join('');
+  const m=solveMeal(sl.o[i],{P:T.P*w,C:T.C*w,F:T.F*w});lastMeals[k]=m.items;tP+=m.P;tC+=m.C;tF+=m.F;tK+=m.K;
+  return `<section class="card meal"><div class="mh"><h3>${sl.n}</h3><span><button type="button" class="swap" data-s="${k}">بدّل ↻</button><button type="button" class="swap ate" data-s="${k}">أكلتها ✓</button></span></div><ul class="items">${m.items.map(([f,q])=>{const d=F[f];const u=d.u?` (${Math.round(q/d.u[0])} ${d.u[1]})`:'';return `<li><span>${d.n}</span><em>${q} جم${u}</em></li>`}).join('')}</ul><div class="mm">${Math.round(m.K)} سعرة · بروتين ${Math.round(m.P)} · كارب ${Math.round(m.C)} · دهون ${Math.round(m.F)}</div></section>`}).join('');
  const pct=(a,b)=>`<small style="display:block;font-size:12px">${Math.round(a)} / ${b}</small>`;
  $('foodSum').innerHTML=`<div>السعرات<b>${Math.round(tK).toLocaleString('en')}</b>${pct(tK,T.kcal)}</div><div>بروتين<b>${Math.round(tP)} جم</b>${pct(tP,T.P)}</div><div>كارب<b>${Math.round(tC)} جم</b>${pct(tC,T.C)}</div><div>دهون<b>${Math.round(tF)} جم</b>${pct(tF,T.F)}</div>`;
 }
@@ -383,12 +460,85 @@ function renderTrain(){
 $('dayTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tday=+b.dataset.i;save();renderTrain();});
 $('exList').addEventListener('input',e=>{const i=e.target.closest('input[data-k]');if(!i)return;if(i.value==='')delete S.logs[i.dataset.k];else S.logs[i.dataset.k]=+i.value;save();});
 
+
+/* ---------- FOOD LOG ---------- */
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const allFoods=()=>Object.entries(F).map(([id,d])=>({...d,id})).concat(S.custom.map((d,i)=>({...d,id:'c'+i})));
+let sel=null;
+function addEntry(food,q){
+ const d=today();(S.flog[d]=S.flog[d]||[]).push({n:food.n,q,p:food.p*q/100,c:food.c*q/100,f:food.f*q/100,k:food.k*q/100});
+ const keys=Object.keys(S.flog).sort();while(keys.length>30)delete S.flog[keys.shift()];
+ save();
+}
+function renderLog(){
+ const T=dayTargets();if(!T)return;const L=S.flog[today()]||[];
+ const t=L.reduce((a,e)=>({k:a.k+e.k,p:a.p+e.p,c:a.c+e.c,f:a.f+e.f}),{k:0,p:0,c:0,f:0});
+ $('logDate').textContent=new Date().toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'})+` — هدفك ${T.kcal.toLocaleString('en')} سعرة`;
+ const left=Math.round(T.kcal-t.k);$('leftK').textContent=Math.abs(left).toLocaleString('en');$('leftLbl').textContent=left>=0?'سعرة باقية':'سعرة زيادة عن هدفك';
+ const pr=$('kProg');pr.classList.toggle('over',left<0);pr.firstElementChild.style.width=Math.min(100,t.k/T.kcal*100)+'%';
+ $('logMac').innerHTML=[['بروتين',t.p,T.P,'var(--p)'],['كارب',t.c,T.C,'var(--c)'],['دهون',t.f,T.F,'var(--f)']].map(([n,v,g,col])=>`<div class="m"><span>${n}</span><div class="bar"><i style="width:${Math.min(100,v/g*100)}%;background:${col}"></i></div><em>${Math.round(v)} / ${g} جم</em></div>`).join('');
+ $('logList').innerHTML=L.length?L.map((e,i)=>`<li><span>${esc(e.n)}<br><small style="color:var(--mut)">${Math.round(e.q)} جم · ب ${Math.round(e.p)} · ك ${Math.round(e.c)} · د ${Math.round(e.f)}</small></span><em>${Math.round(e.k)} سعرة</em><button type="button" class="del" data-i="${i}" aria-label="حذف">×</button></li>`).join(''):'<li><span style="color:var(--mut)">ما سجّلت شي اليوم.</span></li>';
+}
+function showPick(food,q){
+ sel=food;const p=$('pick');p.hidden=false;const u=food.u?` — ${food.u[1]} ≈ ${food.u[0]} جم`:'';
+ p.innerHTML=`<b>${esc(food.n)}</b><small style="color:var(--mut)">لكل 100 جم: ${Math.round(food.k)} سعرة · ب ${food.p} · ك ${food.c} · د ${food.f}${u}</small>
+ <div class="prow" style="margin-top:10px"><label style="margin:0">الكمية (جم)<input id="pq" type="number" inputmode="decimal" value="${q||food.u?.[0]||100}"></label><button type="button" class="go" id="pAdd">أضف</button></div><p class="msg" id="pPrev"></p>`;
+ const prev=()=>{const g=+$('pq').value||0;$('pPrev').textContent=`= ${Math.round(food.k*g/100)} سعرة · بروتين ${Math.round(food.p*g/100)} جم`};$('pq').addEventListener('input',prev);prev();
+ p.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+$('pick').addEventListener('click',e=>{if(e.target.id!=='pAdd'||!sel)return;const g=+$('pq').value;if(!(g>0))return;addEntry(sel,g);sel=null;$('pick').hidden=true;$('addBox').hidden=true;$('q').value='';$('qRes').innerHTML='';renderLog();});
+$('openAdd').addEventListener('click',()=>{$('addBox').hidden=!$('addBox').hidden;if(!$('addBox').hidden&&!$('m-search').hidden)$('q').focus();});
+$('addMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setMode(b.dataset.v);});
+function setMode(m){$('addMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===m));for(const x of['search','scan','manual'])$('m-'+x).hidden=x!==m;$('pick').hidden=true;}
+$('q').addEventListener('input',()=>{const q=$('q').value.trim();if(!q){$('qRes').innerHTML='';return;}
+ const R=allFoods().filter(f=>f.n.includes(q)).slice(0,20);
+ $('qRes').innerHTML=R.length?R.map(f=>`<li><button type="button" data-id="${esc(f.id)}"><span>${esc(f.n)}</span><small>${Math.round(f.k)} سعرة/100جم</small></button></li>`).join(''):'<li class="msg">ما لقيته — جرّب «من الملصق» أو الباركود.</li>';});
+$('qRes').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const f=allFoods().find(x=>x.id===b.dataset.id);if(f)showPick(f);});
+$('logList').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;const L=S.flog[today()]||[];L.splice(+b.dataset.i,1);save();renderLog();});
+
+// barcode
+let zxP=null;
+function loadZX(){return zxP||(zxP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';sc.onload=ok;sc.onerror=()=>{zxP=null;no(new Error('net'))};document.head.appendChild(sc);}));}
+async function decodeFile(file){
+ const bmp=await createImageBitmap(file);
+ if('BarcodeDetector' in window){try{const r=await new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']}).detect(bmp);if(r[0])return r[0].rawValue;}catch(e){}}
+ await loadZX();
+ const hints=new Map();hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+ const reader=new ZXing.BrowserMultiFormatReader(hints);
+ for(const max of[1400,900,2000]){const sc=Math.min(1,max/Math.max(bmp.width,bmp.height));const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*sc);cv.height=Math.round(bmp.height*sc);cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+  try{const res=await reader.decodeFromImageUrl(cv.toDataURL('image/jpeg',0.92));return res.getText();}catch(e){}}
+ return null;
+}
+const msg=(t,err)=>{const m=$('scanMsg');m.textContent=t;m.classList.toggle('err',!!err);};
+async function lookup(code){
+ code=String(code).replace(/\D/g,'');if(code.length<8){msg('رقم الباركود غير صحيح.',1);return;}
+ const mine=S.custom.find(x=>x.code===code);if(mine){msg('لقيته في منتجاتك المحفوظة.');showPick({...mine,id:'x'});return;}
+ msg('أدوّر على المنتج '+code+'…');
+ try{const j=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_ar,brands,nutriments,serving_quantity`).then(r=>r.json());
+  const n=j.product?.nutriments||{};let k=n['energy-kcal_100g'];if(k==null&&n.energy_100g!=null)k=n.energy_100g/4.184;
+  if(j.status!==1||k==null){msg('المنتج مو موجود في قاعدة البيانات أو ناقص القيم — أدخلها من الملصق مرة وحدة وينحفظ.',1);setMode('manual');$('mcode').value=code;$('mn').value=j.product?.product_name_ar||j.product?.product_name||'';return;}
+  const food={n:[j.product.product_name_ar||j.product.product_name||'منتج',j.product.brands].filter(Boolean).join(' — ').slice(0,60),k:+(+k).toFixed(0),p:+(+(n.proteins_100g||0)).toFixed(1),c:+(+(n.carbohydrates_100g||0)).toFixed(1),f:+(+(n.fat_100g||0)).toFixed(1),code};
+  S.custom.push(food);save();msg('لقيته ✓ القيم من Open Food Facts (تقدير — طابقها مع الملصق).');showPick({...food,id:'x'},j.product.serving_quantity);
+ }catch(e){msg('ما قدرت أوصل لقاعدة البيانات — تأكد من الإنترنت، أو أدخل القيم من الملصق.',1);}
+}
+$('camIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;msg('أقرأ الباركود…');
+ try{const code=await decodeFile(f);if(!code){msg('ما قدرت أقرأ الباركود. صوّره أقرب وبإضاءة أحسن، أو اكتب الرقم اللي تحته.',1);return;}$('codeIn').value=code;lookup(code);}catch(err){msg('صار خطأ في قراءة الصورة، اكتب رقم الباركود يدوياً.',1);}});
+$('codeGo').addEventListener('click',()=>lookup($('codeIn').value));
+$('mSave').addEventListener('click',()=>{const n=$('mn').value.trim(),k=+$('mk').value,p=+$('mp').value||0,c=+$('mc').value||0,f=+$('mf').value||0;
+ if(!n||!(k>0)){$('mn').focus();return;}const food={n,k,p,c,f};if($('mcode').value)food.code=$('mcode').value;
+ S.custom.push(food);save();for(const id of['mn','mk','mp','mc','mf','mcode'])$(id).value='';showPick({...food,id:'x'});});
+
+// "I ate this" from the plan
+let lastMeals={};
+$('mealList').addEventListener('click',e=>{const b=e.target.closest('.ate');if(!b)return;for(const[f,q]of lastMeals[b.dataset.s]||[])addEntry(F[f],q);b.textContent='انضافت ✓';b.disabled=true;});
+
 /* ---------- ROUTER ---------- */
 function route(){
- const v=['calc','food','train'].includes(location.hash.slice(1))?location.hash.slice(1):'calc';
- for(const x of['calc','food','train'])$('v-'+x).hidden=x!==v;
+ const v=['calc','log','food','train'].includes(location.hash.slice(1))?location.hash.slice(1):'calc';
+ for(const x of['calc','log','food','train'])$('v-'+x).hidden=x!==v;
  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
- if(v==='food')renderFood();if(v==='train')renderTrain();if(v==='calc'){const R=calc();if(R)drawRuler(R);}
+ if(v==='food')renderFood();if(v==='log')renderLog();if(v==='train')renderTrain();if(v==='calc'){const R=calc();if(R)drawRuler(R);}
  window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
