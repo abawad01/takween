@@ -272,7 +272,7 @@ const F={
  fish:{n:'سلمون مشوي',p:22,c:0,f:12,k:206},
  hamour:{n:'سمك هامور/أبيض مشوي',p:24,c:0,f:2,k:118},
  tuna:{n:'تونة بالماء (مصفّاة)',p:26,c:0,f:1,k:116},
- eggs:{n:'بيض كامل',p:12.6,c:0.7,f:9.5,k:143,u:[50,'بيضة'],max:200},
+ eggs:{n:'بيض كامل',p:12.6,c:0.7,f:9.5,k:143,u:[50,'بيضة'],max:100},
  whites:{n:'بياض بيض',p:11,c:0.7,f:0.2,k:52},
  yogurt:{n:'زبادي يوناني قليل الدسم',p:10,c:3.6,f:0.4,k:59},
  whey:{n:'بروتين واي',p:80,c:8,f:5,k:400,u:[30,'سكوب'],max:60},
@@ -292,7 +292,7 @@ const F={
 const SLOTS={
  bf:{n:'الفطور',w:1,o:[{p:'eggs',p2:'whites',c:'oats',x:[['banana',80]]},{p:'yogurt',c:'oats',f:'almonds',x:[['banana',80]]},{p:'eggs',p2:'whites',c:'bread',f:'avocado'}]},
  lunch:{n:'الغداء',w:1.2,o:[{p:'chicken',c:'rice',f:'oil',x:[['salad',150]]},{p:'beef',c:'rice',x:[['salad',150]]},{p:'hamour',c:'potato',f:'oil',x:[['salad',150]]},{p:'chicken',c:'pasta',f:'oil',x:[['veg',100]]}]},
- dinner:{n:'العشاء',w:1,o:[{p:'fish',c:'potato',x:[['veg',100]]},{p:'chicken',c:'bread',f:'avocado',x:[['salad',100]]},{p:'tuna',c:'rice',f:'oil',x:[['salad',100]]},{p:'beef',c:'potato',x:[['veg',100]]}]},
+ dinner:{n:'العشاء',w:1,o:[{p:'hamour',c:'potato',f:'oil',x:[['veg',100]]},{p:'fish',c:'potato',x:[['veg',100]]},{p:'chicken',c:'bread',f:'avocado',x:[['salad',100]]},{p:'tuna',c:'rice',f:'oil',x:[['salad',100]]},{p:'beef',c:'potato',x:[['veg',100]]}]},
  s1:{n:'سناك',w:0.6,o:[{p:'whey',c:'dates',f:'almonds'},{p:'yogurt',c:'banana',f:'pb'},{p:'yogurt',c:'oats',f:'almonds'}]},
  s2:{n:'سناك 2',w:0.6,o:[{p:'yogurt',c:'dates',f:'almonds'},{p:'whey',c:'banana',f:'pb'},{p:'tuna',c:'bread'}]}};
 const PLAN={3:['bf','lunch','dinner'],4:['bf','lunch','s1','dinner'],5:['bf','s1','lunch','s2','dinner']};
