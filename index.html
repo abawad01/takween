@@ -68,7 +68,7 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--acc);outli
 /* --- app shell: views + bottom tab bar --- */
 body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .view[hidden]{display:none!important}
-.tabs{position:fixed;inset-inline:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;inset-inline:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 .tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center;color:var(--mut);text-decoration:none;font-size:13px;font-weight:600;border-radius:12px}
 .tabs a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs a[aria-current=page]{color:var(--acc);background:var(--acc2)}
@@ -127,6 +127,19 @@ textarea:focus{outline:3px solid var(--acc);outline-offset:1px}
 .tagai{font-size:11px;background:var(--acc2);border-radius:99px;padding:1px 7px;margin-inline-start:4px;white-space:nowrap}
 details.set summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .photo{max-width:100%;max-height:180px;border-radius:12px;display:block;margin-top:10px}
+.tabs a{font-size:12px}
+.chat{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.bub{max-width:88%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.65;font-size:15px}
+.bub.u{align-self:flex-start;background:var(--ink);color:var(--bg);border-bottom-right-radius:4px}
+.bub.a{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.bub.wait{color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px;align-items:end}
+.ask textarea{min-height:52px;margin:0}
+.wts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--mut)}
+.wts span{background:var(--bg);border-radius:8px;padding:4px 8px;white-space:nowrap}
+.ex .ctl input.reps{width:120px}
 </style>
 </head>
 <body>
@@ -261,17 +274,39 @@ details.set summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;
   <p class="note">المفتاح ينحفظ على جوالك فقط، ويُرسَل مباشرة لمزوّد الذكاء الاصطناعي اللي اخترته — ما يمر على GitHub ولا على أي سيرفر ثاني.</p>
 </div>
 
+<div class="view band wrap" id="v-coach" hidden>
+  <h1>المستشار</h1>
+  <p class="lead">يقرأ سجل أكلك وتمارينك ووزنك، ويقول لك وين المشكلة بصراحة. واسأله أي سؤال.</p>
+  <section class="card" style="margin-top:14px">
+    <h2 style="font-size:18px">وزنك اليوم</h2>
+    <div class="prow"><label style="margin:0">الوزن (كجم) — الصبح بعد الحمام وقبل الأكل<input id="wIn" type="number" inputmode="decimal" step="0.1"></label><button type="button" class="go" id="wSave">احفظ</button></div>
+    <div class="wts" id="wList"></div>
+    <p class="msg" id="wTrend"></p>
+  </section>
+  <div class="chips" id="chips">
+    <button type="button" data-q="حلل آخر 7 أيام: هل أنا ماشي صح على هدفي؟ وش أكبر مشكلة عندي؟">حلل أسبوعي</button>
+    <button type="button" data-q="ليش ما أشوف تطور؟ راجع أكلي وتمارين ووزني وقل لي الأسباب بالترتيب.">ليش ما أتطور؟</button>
+    <button type="button" data-q="راجع تماريني: هل أوزاني وتكراراتي تتحسن؟ وش أعدل؟">قيّم تماريني</button>
+    <button type="button" data-q="أبي آكل الليلة من مطعم (اكتب المطعم والوجبة). كيف أوزع باقي سعراتي اليوم عشان تدخل ضمن هدفي؟">عندي عزيمة/مطعم</button>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div class="ask"><textarea id="askIn" placeholder="اسأل المستشار…"></textarea><button type="button" class="go" id="askGo" style="min-height:52px">أرسل</button></div>
+  <p class="msg" id="askMsg"></p>
+  <p class="note">المستشار يستخدم نفس مفتاح الذكاء الاصطناعي (سجلي ← ربط الذكاء الاصطناعي). كلامه توجيه عام وتقدير، مو بديل عن طبيب أو أخصائي إذا عندك حالة صحية. <button type="button" class="swap" id="chatClear" style="min-height:36px">امسح المحادثة</button></p>
+</div>
+
 <nav class="tabs" aria-label="التنقل">
   <a href="#calc" data-v="calc"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h8"/></svg>الحساب</a>
   <a href="#log" data-v="log"><svg viewBox="0 0 24 24"><path d="M9 4h6M8 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-2M9 11l2 2 4-4M9 17h6"/></svg>سجلي</a>
   <a href="#food" data-v="food"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 4-3 7h3v11"/></svg>الخطة</a>
   <a href="#train" data-v="train"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg>التمرين</a>
+  <a href="#coach" data-v="coach"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h0M12 11h0M15 11h0"/></svg>المستشار</a>
 </nav>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-const S={sex:'m',days:4,goal:'recomp',pace:{cut:0.5,bulk:0.25},meals:4,dayType:'train',mopt:{},tday:0,logs:{},flog:{},custom:[],ai:{prov:'gemini',key:'',model:''}};
+const S={sex:'m',days:4,goal:'recomp',pace:{cut:0.5,bulk:0.25},meals:4,dayType:'train',mopt:{},tday:0,logs:{},flog:{},custom:[],ai:{prov:'gemini',key:'',model:''},wlog:{},weights:{},chat:[]};
 const GOALS=[
  {k:'cut',n:'تنشيف',d:'نزول دهون'},
  {k:'recomp',n:'ريكومب',d:'دهون↓ عضل↑'},
@@ -486,10 +521,14 @@ function renderTrain(){
  const D=DAYS[p[S.tday]];
  $('exList').innerHTML=`<h2>يوم ${D.n} — ${D.f}</h2>`+D.e.map(k=>{const[a,en,rx,rest]=EX[k];const v=S.logs[k]??'';
   return `<div class="ex"><div><b>${a}</b><div class="en">${en}</div></div><div class="rx">${rx}<br><small>راحة ${rest}</small></div>
-  <div class="ctl"><input type="number" inputmode="decimal" step="0.5" min="0" placeholder="الوزن كجم" data-k="${k}" value="${v}" aria-label="آخر وزن ${a}"><a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(en+' proper form')}" target="_blank" rel="noopener">▶ فيديو</a></div></div>`}).join('');
+  <div class="ctl"><input type="number" inputmode="decimal" step="0.5" min="0" placeholder="الوزن كجم" data-k="${k}" value="${v}" aria-label="آخر وزن ${a}"><input class="reps" inputmode="numeric" placeholder="تكرارات 8,8,7" data-r="${k}" value="${esc((S.wlog[today()]||{})[k]?.r||'')}" aria-label="تكرارات ${a}"><a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(en+' proper form')}" target="_blank" rel="noopener">▶ فيديو</a></div></div>`}).join('');
 }
 $('dayTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tday=+b.dataset.i;save();renderTrain();});
-$('exList').addEventListener('input',e=>{const i=e.target.closest('input[data-k]');if(!i)return;if(i.value==='')delete S.logs[i.dataset.k];else S.logs[i.dataset.k]=+i.value;save();});
+$('exList').addEventListener('input',e=>{const t=e.target;const k=t.dataset.k||t.dataset.r;if(!k)return;
+ if(t.dataset.k){if(t.value==='')delete S.logs[k];else S.logs[k]=+t.value;}
+ const d=today();const day=(S.wlog[d]=S.wlog[d]||{});const row=t.closest('.ex');const w=+row.querySelector('[data-k]').value||0,r=row.querySelector('[data-r]').value.trim();
+ if(w||r)day[k]={w,r,d:DAYS[plan()[S.tday]].n};else delete day[k];
+ const ks=Object.keys(S.wlog).sort();while(ks.length>90)delete S.wlog[ks.shift()];save();});
 
 
 /* ---------- FOOD LOG ---------- */
@@ -581,8 +620,10 @@ const NAL=[];for(const k in AL)for(const a of AL[k])NAL.push([k,norm(a)]);NAL.so
 function matchFood(txt){const t=' '+norm(txt).replace(/(^|\s)ال/g,'$1')+' ';const t2=' '+norm(txt)+' ';
  for(const[k,a]of NAL){if(t2.includes(a)||t.includes(a.replace(/^ال/,'')))return k;}
  const c=S.custom.find(x=>t2.includes(norm(x.n))||norm(x.n).includes(norm(txt).trim()));return c?{custom:c}:null;}
+const REST=/(ماك|ماكدونالد|البيك|(^|\s)بيك|كودو|هرفي|برجر كنج|برغر كنج|كنتاكي|kfc|شاورمر|دانكن|ستاربكس|هارديز|بيتزا هت|دومينوز|صب واي|سب واي|بابا جونز|ماما نورة|ماما نوره|الطازج|مطعم|وجبه|كوفي)/;
 function parseSeg(seg){
  const raw=seg.trim();if(!raw)return null;let t=norm(raw);
+ if(REST.test(t))return{raw,miss:true,rest:true};
  let num=null;const m=t.match(/(\d+(?:\.\d+)?)/);if(m)num=+m[1];
  if(num==null){if(/نص|نصف/.test(t))num=0.5;else if(/ربع/.test(t))num=0.25;else if(/(تين|ين)(\s|$)/.test(t)&&/(بيضتين|حبتين|تمرتين|كوبين|ملعقتين|شريحتين|سكوبين|موزتين|علبتين|تفاحتين)/.test(t))num=2;else if(/ثلاث/.test(t))num=3;else if(/اربع/.test(t))num=4;}
  const f=matchFood(t);if(!f)return{raw,miss:true};
@@ -600,10 +641,10 @@ function parseSeg(seg){
  return{raw,food,q:Math.round(g)};
 }
 let pending=[];
-function per100(it){return{n:it.name,k:it.kcal/it.grams*100,p:it.protein/it.grams*100,c:it.carbs/it.grams*100,f:it.fat/it.grams*100};}
+function per100(it){return{src:it.src,n:it.name,k:it.kcal/it.grams*100,p:it.protein/it.grams*100,c:it.carbs/it.grams*100,f:it.fat/it.grams*100};}
 function renderPending(){
  $('qtRes').innerHTML=pending.map((x,i)=>x.miss?`<li class="miss"><span>${esc(x.raw)} — ما عرفته${S.ai.key?'':'. اكتبه بشكل ثاني أو اربط الذكاء الاصطناعي تحت'}</span><span></span><button type="button" class="del" data-i="${i}">×</button></li>`
-  :`<li><span>${esc(x.food.n)}${x.ai?'<span class="tagai">ذكاء اصطناعي</span>':''}<br><small style="color:var(--mut)">${Math.round(x.food.k*x.q/100)} سعرة · ب ${Math.round(x.food.p*x.q/100)} · ك ${Math.round(x.food.c*x.q/100)} · د ${Math.round(x.food.f*x.q/100)}</small></span><input type="number" inputmode="decimal" value="${x.q}" data-i="${i}" aria-label="الجرامات"><button type="button" class="del" data-i="${i}">×</button></li>`).join('');
+  :`<li><span>${esc(x.food.n)}${x.ai?`<span class="tagai">${x.food.src==='منشور'?'حسب المنشور':'تقدير ذكاء اصطناعي'}</span>`:''}<br><small style="color:var(--mut)">${Math.round(x.food.k*x.q/100)} سعرة · ب ${Math.round(x.food.p*x.q/100)} · ك ${Math.round(x.food.c*x.q/100)} · د ${Math.round(x.food.f*x.q/100)}</small></span><input type="number" inputmode="decimal" value="${x.q}" data-i="${i}" aria-label="الجرامات"><button type="button" class="del" data-i="${i}">×</button></li>`).join('');
  const ok=pending.filter(x=>!x.miss);$('qtAdd').hidden=!ok.length;
  if(ok.length){const k=ok.reduce((a,x)=>a+x.food.k*x.q/100,0);$('qtAdd').textContent=`أضف الكل للسجل (${Math.round(k)} سعرة)`;}
 }
@@ -618,17 +659,18 @@ $('qtGo').addEventListener('click',async()=>{const txt=$('qt').value.trim();if(!
  if(miss.length&&S.ai.key){qmsg('أسأل الذكاء الاصطناعي عن: '+miss.map(x=>x.raw).join('، ')+'…');renderPending();
   try{const r=await aiAsk(miss.map(x=>x.raw).join('\n'),null);pending=pending.filter(x=>!x.miss).concat(r.items.map(it=>({food:per100(it),q:Math.round(it.grams),ai:1})));qmsg('الحساب تقريبي — راجع الجرامات وعدّلها إذا تبي.');}
   catch(e){qmsg('ما قدرت أوصل للذكاء الاصطناعي: '+e.message,1);}}
- else qmsg(miss.length?'فيه أكل ما عرفته — اكتبه بكلمة ثانية (مثلاً «رز» بدل «أرز بخاري»).':'الحساب تقريبي — راجع الجرامات وعدّلها إذا تبي.',!!miss.length);
+ else qmsg(miss.some(x=>x.rest)?'وجبات المطاعم تنحسب من بيانات المطعم المنشورة عن طريق الذكاء الاصطناعي — اربطه تحت.':miss.length?'فيه أكل ما عرفته — اكتبه بكلمة ثانية (مثلاً «رز» بدل «أرز بخاري»).':'الحساب تقريبي — راجع الجرامات وعدّلها إذا تبي.',!!miss.length);
  renderPending();});
 
 // image -> small jpeg base64
 async function shrink(file,max=1024){const bmp=await createImageBitmap(file);const sc=Math.min(1,max/Math.max(bmp.width,bmp.height));const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*sc);cv.height=Math.round(bmp.height*sc);cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',0.85);}
 const PROMPT=`أنت أخصائي تغذية. قدّر الأكل الموجود (في الصورة أو النص). إذا الصورة فيها ملصق قيم غذائية، اقرأ الأرقام منه بدقة واحسب حصة واحدة.
+إذا كانت وجبة من مطعم أو سلسلة معروفة (ماكدونالدز، البيك، كودو، هرفي، برجر كنج، KFC، شاورمر، ستاربكس… أو أي مطعم يظهر اسمه أو تغليفه في الصورة)، استخدم السعرات المنشورة رسمياً للمطعم (يفضّل قائمة السعودية) إذا تعرفها وحط source = "منشور"، وإلا قدّر وحط source = "تقدير".
 قواعد: الأوزان للأكل المطبوخ كما يؤكل. تجاهل البهارات والصلصات الخفيفة. إذا المستخدم كتب وزن، التزم فيه. القيم للكمية كاملة (مو لكل 100 جم).
 أرجع JSON فقط بهذا الشكل بدون أي كلام ثاني:
-{"items":[{"name":"اسم الأكل بالعربي","grams":0,"kcal":0,"protein":0,"carbs":0,"fat":0}],"note":"ملاحظة قصيرة بالعربي"}`;
+{"items":[{"name":"اسم الأكل بالعربي","grams":0,"kcal":0,"protein":0,"carbs":0,"fat":0,"source":"تقدير"}],"note":"ملاحظة قصيرة بالعربي"}`;
 function parseJSON(t){const m=String(t).match(/\{[\s\S]*\}/);if(!m)throw new Error('رد غير مفهوم');const j=JSON.parse(m[0]);if(!Array.isArray(j.items)||!j.items.length)throw new Error('ما تعرّف على أكل');
- j.items=j.items.map(i=>({name:String(i.name||'أكل').slice(0,60),grams:Math.max(1,+i.grams||100),kcal:+i.kcal||0,protein:+i.protein||0,carbs:+i.carbs||0,fat:+i.fat||0}));return j;}
+ j.items=j.items.map(i=>({name:String(i.name||'أكل').slice(0,60),grams:Math.max(1,+i.grams||100),kcal:+i.kcal||0,protein:+i.protein||0,carbs:+i.carbs||0,fat:+i.fat||0,src:String(i.source||'تقدير')}));return j;}
 async function geminiModel(key){
  if(S.ai.model)return S.ai.model;
  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key='+encodeURIComponent(key));const j=await r.json();if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));
@@ -636,16 +678,19 @@ async function geminiModel(key){
  const ver=n=>parseFloat((n.match(/gemini-([\d.]+)/)||[0,0])[1]);
  ms.sort((a,b)=>(/preview/.test(a.name)-/preview/.test(b.name))||(/lite/.test(a.name)-/lite/.test(b.name))||ver(b.name)-ver(a.name));
  if(!ms.length)throw new Error('ما لقيت موديل Gemini مناسب');S.ai.model=ms[0].name.replace('models/','');save();return S.ai.model;}
-async function aiAsk(text,img){
- const{prov,key}=S.ai;if(!key)throw new Error('ما فيه مفتاح');
- const prompt=PROMPT+(text?'\n\nالنص: '+text:'');
- if(prov==='gemini'){const model=await geminiModel(key);const parts=[{text:prompt}];if(img)parts.push({inline_data:{mime_type:'image/jpeg',data:img.split(',')[1]}});
-  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{parts}],generationConfig:{temperature:0.2,responseMimeType:'application/json'}})});
+async function aiCall({system,msgs,json}){
+ const{prov,key}=S.ai;if(!key)throw new Error('ما فيه مفتاح — اربطه من سجلي ← ربط الذكاء الاصطناعي');
+ if(prov==='gemini'){const model=await geminiModel(key);
+  const contents=msgs.map(m=>{const parts=[{text:m.text}];if(m.img)parts.push({inline_data:{mime_type:'image/jpeg',data:m.img.split(',')[1]}});return{role:m.role==='assistant'?'model':'user',parts}});
+  const body={contents,generationConfig:{temperature:json?0.2:0.6}};if(json)body.generationConfig.responseMimeType='application/json';if(system)body.system_instruction={parts:[{text:system}]};
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json();if(!r.ok){if(r.status===404){S.ai.model='';save();}throw new Error(j.error?.message||('HTTP '+r.status));}
-  return parseJSON((j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join(''));}
- const content=[];if(img)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:img.split(',')[1]}});content.push({type:'text',text:prompt});
- const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:S.ai.model||'claude-haiku-5-5',max_tokens:1024,messages:[{role:'user',content}]})});
- const j=await r.json();if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));return parseJSON((j.content||[]).map(c=>c.text||'').join(''));}
+  return(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');}
+ const messages=msgs.map(m=>{const c=[];if(m.img)c.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:m.img.split(',')[1]}});c.push({type:'text',text:m.text});return{role:m.role==='assistant'?'assistant':'user',content:c}});
+ const body={model:S.ai.model||'claude-haiku-5-5',max_tokens:json?1024:1600,messages};if(system)body.system=system;
+ const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
+ const j=await r.json();if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));return(j.content||[]).map(c=>c.text||'').join('');}
+async function aiAsk(text,img){return parseJSON(await aiCall({json:true,msgs:[{role:'user',text:PROMPT+(text?'\n\nالنص: '+text:''),img}]}));}
 $('photoIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  if(!S.ai.key){qmsg('التصوير يحتاج ربط الذكاء الاصطناعي — افتح «ربط الذكاء الاصطناعي» تحت وحط المفتاح.',1);$('aiSet').open=true;$('aiSet').scrollIntoView({behavior:'smooth'});return;}
  try{const img=await shrink(f);$('photoPrev').src=img;$('photoPrev').hidden=false;qmsg('أحلل الصورة… (ثواني)');
@@ -664,12 +709,62 @@ $('aiSave').addEventListener('click',async()=>{const v=$('aiKey').value.trim();i
 $('aiDel').addEventListener('click',()=>{S.ai.key='';S.ai.model='';save();aiUI();});
 aiUI();
 
+
+/* ---------- COACH ---------- */
+function lastDays(n){const out=[];const d=new Date();for(let i=0;i<n;i++){const x=new Date(d);x.setDate(d.getDate()-i);out.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'));}return out;}
+function context(){
+ const R=calc();const T=dayTargets();const g=GOALS.find(x=>x.k===S.goal);
+ const food=lastDays(14).map(d=>{const L=S.flog[d];if(!L||!L.length)return`${d}: لا يوجد تسجيل`;const t=L.reduce((a,e)=>({k:a.k+e.k,p:a.p+e.p,c:a.c+e.c,f:a.f+e.f}),{k:0,p:0,c:0,f:0});
+  return`${d}: ${Math.round(t.k)} سعرة، ب${Math.round(t.p)} ك${Math.round(t.c)} د${Math.round(t.f)} — ${L.map(e=>e.n+' '+Math.round(e.q)+'جم').join('، ')}`}).join('\n');
+ const tr=lastDays(28).filter(d=>S.wlog[d]&&Object.keys(S.wlog[d]).length).map(d=>`${d} (يوم ${Object.values(S.wlog[d])[0].d}): `+Object.entries(S.wlog[d]).map(([k,v])=>`${EX[k]?EX[k][1]:k} ${v.w||'-'}كجم × ${v.r||'?'}`).join('؛ ')).join('\n')||'لا يوجد تسجيل تمارين';
+ const wt=lastDays(42).filter(d=>S.weights[d]).reverse().map(d=>`${d}: ${S.weights[d]}`).join('، ')||'لا يوجد';
+ return `بيانات المستخدم (اليوم ${today()}):
+- ${S.sex==='m'?'ذكر':'أنثى'}، العمر ${R?.age}، الطول ${R?.ht} سم، الوزن المدخل ${R?.wt} كجم${R?.bf?'، دهون '+R.bf+'%':''}
+- سعرات الثبات المقدّرة ${R?r10(R.tdee):'?'}؛ الهدف: ${g.n}؛ هدف اليوم ${T?.kcal} سعرة، بروتين ${T?.P}، كارب ${T?.C}، دهون ${T?.F}
+- يتمرن ${S.days} أيام/أسبوع، برنامج Full Body بأيام A/B/C/D
+- عدد الوجبات المخطط ${S.meals}
+سجل الأكل آخر 14 يوم:
+${food}
+سجل التمارين آخر 4 أسابيع (الوزن × التكرارات):
+${tr}
+أوزان الجسم: ${wt}`;}
+const SYS=`أنت "مستشار تكوين": مدرب شخصي وأخصائي تغذية رياضية خبير. تتكلم بالعربي (لهجة سعودية بسيطة)، مباشر وصريح بدون مجاملة.
+- اعتمد على بيانات المستخدم المرفقة. إذا البيانات ناقصة (أيام بدون تسجيل، ما فيه أوزان)، قل هذا صراحة ولا تخترع.
+- ميّز بين: مؤكد (من البيانات)، تقدير، افتراض.
+- عند التحليل: ابدأ بالحكم (ماشي صح/لا)، ثم أهم 3 أسباب بالأرقام، ثم ماذا يعدل بالضبط هذا الأسبوع.
+- للتقدم: الوزن يتذبذب يومياً؛ قارن متوسطات أسبوعية. للريكومب ثبات الوزن مع زيادة القوة علامة جيدة.
+- للتمارين: هل الأوزان/التكرارات تزيد؟ هل يكمّل الأيام؟ تقدم تدريجي.
+- لأسئلة المطاعم/العزايم: احسب سعرات الوجبة (من القوائم المنشورة إذا تعرفها، وقل إنها تقدير إذا لا)، ثم وزّع باقي سعرات اليوم على الوجبات الثانية بجدول (وجبة: سعرات، بروتين)، مع المحافظة على البروتين.
+- لا توصي بأقل من 1200 سعرة للنساء و1500 للرجال، ولا بأدوية أو مكملات خطرة. إذا ذكر أعراض صحية، انصحه بمراجعة طبيب.
+- اختصر: نقاط قصيرة وأرقام. استخدم **عريض** للعناوين فقط.`;
+function md(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');}
+function renderChat(){const c=$('chat');c.innerHTML=S.chat.map(m=>`<div class="bub ${m.role==='user'?'u':'a'}">${md(m.text)}</div>`).join('');}
+async function askCoach(q){
+ q=q.trim();if(!q)return;if(!S.ai.key){$('askMsg').textContent='المستشار يحتاج ربط الذكاء الاصطناعي: سجلي ← ربط الذكاء الاصطناعي.';$('askMsg').classList.add('err');return;}
+ $('askMsg').textContent='';S.chat.push({role:'user',text:q});renderChat();$('askIn').value='';
+ const w=document.createElement('div');w.className='bub a wait';w.textContent='المستشار يراجع بياناتك…';$('chat').appendChild(w);w.scrollIntoView({behavior:'smooth',block:'end'});
+ $('askGo').disabled=true;
+ try{const hist=S.chat.slice(-12);const msgs=hist.map((m,i)=>({role:m.role,text:i===hist.length-1?context()+'\n\nسؤال المستشار: '+m.text:m.text}));
+  if(msgs[0].role!=='user')msgs.shift();
+  const a=await aiCall({system:SYS,msgs});S.chat.push({role:'assistant',text:a.trim()||'ما وصلني رد.'});}
+ catch(e){S.chat.push({role:'assistant',text:'ما قدرت أوصل للذكاء الاصطناعي: '+e.message});}
+ while(S.chat.length>40)S.chat.shift();save();renderChat();$('askGo').disabled=false;
+ const last=$('chat').lastElementChild;if(last)last.scrollIntoView({behavior:'smooth',block:'start'});}
+$('askGo').addEventListener('click',()=>askCoach($('askIn').value));
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset.q;if(q.includes('(اكتب')){$('askIn').value='أبي آكل الليلة من ';$('askIn').focus();return;}askCoach(q);});
+$('chatClear').addEventListener('click',()=>{S.chat=[];save();renderChat();});
+function renderWeights(){const ds=Object.keys(S.weights).sort().slice(-10);$('wList').innerHTML=ds.map(d=>`<span>${d.slice(5)}: <b>${S.weights[d]}</b></span>`).join('');
+ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;const w1=avg(lastDays(7).map(d=>S.weights[d]).filter(Boolean)),w0=avg(lastDays(14).slice(7).map(d=>S.weights[d]).filter(Boolean));
+ $('wTrend').textContent=w1&&w0?`متوسط هالأسبوع ${w1.toFixed(1)} كجم مقابل ${w0.toFixed(1)} الأسبوع اللي قبله (${(w1-w0>0?'+':'')+(w1-w0).toFixed(2)} كجم).`:'سجّل وزنك يومياً — المقارنة تطلع بعد أسبوعين.';
+ if(S.weights[today()])$('wIn').value=S.weights[today()];}
+$('wSave').addEventListener('click',()=>{const v=+$('wIn').value;if(!(v>30&&v<300)){$('wIn').focus();return;}S.weights[today()]=v;$('wt').value=v;save();renderWeights();render();});
+
 /* ---------- ROUTER ---------- */
 function route(){
- const v=['calc','log','food','train'].includes(location.hash.slice(1))?location.hash.slice(1):'calc';
- for(const x of['calc','log','food','train'])$('v-'+x).hidden=x!==v;
+ const v=['calc','log','food','train','coach'].includes(location.hash.slice(1))?location.hash.slice(1):'calc';
+ for(const x of['calc','log','food','train','coach'])$('v-'+x).hidden=x!==v;
  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
- if(v==='food')renderFood();if(v==='log')renderLog();if(v==='train')renderTrain();if(v==='calc'){const R=calc();if(R)drawRuler(R);}
+ if(v==='food')renderFood();if(v==='log')renderLog();if(v==='coach'){renderWeights();renderChat();}if(v==='train')renderTrain();if(v==='calc'){const R=calc();if(R)drawRuler(R);}
  window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
