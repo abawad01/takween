@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تكوين — مدربك الذكي</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#15171a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="تكوين">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a coach's clipboard — direct, numeric, no fluff
+   IDEA: a calibrated gym scale / loading bar: your calories sit on a ruler around maintenance
+   PICTURE: live calorie ruler with goal markers + big selected target
+   COLOUR and TYPE: chalk white, graphite ink, plate orange accent; Readex Pro + IBM Plex Sans Arabic
+   LAYOUT: inputs column + live result side by side; stacks on phone: title, result, inputs */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#121314);--card:light-dark(#ffffff,#1c1d20);--ink:light-dark(#15171a,#f1efea);--mut:light-dark(#5f636b,#a6a9b0);--line:light-dark(#e3e1dc,#2c2e33);--acc:#ff5a1f;--acc2:light-dark(#fff0e8,#3a2017);--p:#ff5a1f;--c:light-dark(#2a6df4,#6b9bff);--f:light-dark(#c7a100,#e8c547)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:auto}
+header.band{padding-bottom:8px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+h1 span{color:var(--acc)}
+.lead{color:var(--mut);margin:0;max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+h2{font-size:22px;margin:0 0 14px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:12px}
+input,select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.seg{display:flex;gap:6px;margin-top:4px}
+.seg button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hint{font-size:13px;color:var(--mut);margin:-6px 0 12px}
+.hero{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.big{font-size:clamp(44px,8vw,72px);font-weight:700;line-height:1;color:var(--acc)}
+.unit{font-size:16px;color:var(--mut);white-space:nowrap}
+.fig{position:relative;height:150px;margin:18px 0 6px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.goals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.goal{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 8px;font:inherit;cursor:pointer;text-align:start;min-height:64px}
+.goal b{display:block;font-size:14px}.goal span{font-size:13px;color:var(--mut);white-space:nowrap}
+.goal[aria-pressed=true]{border-color:var(--acc);background:var(--acc2)}
+.pace{margin-top:14px}
+.mac{margin-top:18px}
+.m{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:7px}
+.m em{font-style:normal;white-space:nowrap;font-variant-numeric:tabular-nums}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.split div{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:14px}.split strong{font-size:20px;display:block;font-family:"Readex Pro"}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--acc2);color:var(--ink);margin-inline-start:6px;vertical-align:middle}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+.road ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.road li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:14px}
+.road li b{display:block;font-family:"Readex Pro";font-size:15px;margin-bottom:4px}
+.road li.on{border-color:var(--acc);box-shadow:inset 0 -4px 0 var(--acc)}
+.road li small{color:var(--mut)}
+@media(max-width:900px){.road ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.res{order:-1}.goals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s ease}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>تكوين <span>·</span> مدربك الذكي لإعادة تشكيل الجسم</h1>
+  <p class="lead">المرحلة 1: بياناتك ← سعرات الثبات ← سعرات الهدف (تنشيف، ريكومب، ثبات، زيادة) ← توزيع الماكروز.</p>
+</header>
+
+<main class="band grid">
+  <section class="card" aria-label="بياناتك">
+    <h2>بياناتك</h2>
+    <label>الجنس
+      <div class="seg" id="sex"><button type="button" data-v="m" aria-pressed="true">ذكر</button><button type="button" data-v="f" aria-pressed="false">أنثى</button></div>
+    </label>
+    <div class="row">
+      <label>العمر (سنة)<input id="age" type="number" inputmode="numeric" min="14" max="90" value="30"></label>
+      <label>الطول (سم)<input id="ht" type="number" inputmode="decimal" min="120" max="230" value="175"></label>
+      <label>الوزن (كجم)<input id="wt" type="number" inputmode="decimal" min="35" max="250" step="0.1" value="82"></label>
+      <label>نسبة الدهون % (اختياري)<input id="bf" type="number" inputmode="decimal" min="3" max="60" step="0.5" placeholder="مثلاً 20"></label>
+    </div>
+    <p class="hint">لو تعرف نسبة الدهون (InBody/ميزان)، الحساب يصير أدق لأنه يعتمد على الكتلة الصافية.</p>
+    <label>مستوى النشاط
+      <select id="act">
+        <option value="1.2">مكتبي بدون تمرين</option>
+        <option value="1.375">مكتبي + تمرين 1–3 أيام</option>
+        <option value="1.465" selected>مكتبي + تمرين 4–5 أيام</option>
+        <option value="1.55">تمرين 4–5 أيام + حركة يومية عالية</option>
+        <option value="1.725">تمرين يومي شاق / عمل بدني</option>
+      </select>
+    </label>
+    <label>أيام التمرين في الأسبوع
+      <div class="seg" id="days"><button type="button" data-v="3" aria-pressed="false">3</button><button type="button" data-v="4" aria-pressed="true">4</button><button type="button" data-v="5" aria-pressed="false">5</button></div>
+    </label>
+    <p class="note">القيم الحالية تجريبية — عدّلها ببياناتك، وتنحفظ على جهازك تلقائياً.</p>
+  </section>
+
+  <section class="card res" aria-label="النتيجة">
+    <div class="hero"><span class="big" id="tgt">—</span><span class="unit">سعرة/يوم</span><span class="tag" id="tgtName"></span></div>
+    <div class="fig"><svg id="ruler" role="img" aria-label="مسطرة السعرات حول سعرات الثبات"></svg></div>
+    <div class="goals" id="goals"></div>
+    <label class="pace" id="paceWrap">سرعة التغيير
+      <select id="pace"></select>
+    </label>
+    <div class="split" id="split"></div>
+    <div class="mac" id="mac"></div>
+    <p class="note" id="meta"></p>
+  </section>
+</main>
+
+<section class="band road" aria-label="خطة البناء">
+  <h2>خطة بناء التطبيق</h2>
+  <ol>
+    <li class="on"><b>1. السعرات والماكروز</b><small>هذه الصفحة — راجعها وأكّد الأرقام</small></li>
+    <li><b>2. الجدول الغذائي</b><small>وجبات يومية بالجرامات، بدائل، تبديل وجبة بضغطة</small></li>
+    <li><b>3. جدول Full Body</b><small>4 أيام، مجموعات، تكرارات، أوزان، تحميل تدريجي</small></li>
+    <li><b>4. المدرب الذكي</b><small>تعطيه هدفك فيبني ويعدّل الجداول ويتابع تقدمك</small></li>
+    <li><b>5. الفيديوهات والمتابعة</b><small>رابط يوتيوب لكل تمرين، تسجيل الأوزان والقياسات</small></li>
+  </ol>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const S={sex:'m',days:4,goal:'recomp',pace:{cut:0.5,bulk:0.25}};
+const GOALS=[
+ {k:'cut',n:'تنشيف',d:'نزول دهون'},
+ {k:'recomp',n:'ريكومب',d:'دهون↓ عضل↑'},
+ {k:'maint',n:'ثبات',d:'محافظة'},
+ {k:'bulk',n:'زيادة',d:'بناء عضل'}];
+const PACES={cut:[[0.25,'هادئ — 0.25 كجم/أسبوع'],[0.5,'متوسط — 0.5 كجم/أسبوع'],[0.75,'سريع — 0.75 كجم/أسبوع']],
+ bulk:[[0.15,'نظيف جداً — 0.15 كجم/أسبوع'],[0.25,'نظيف — 0.25 كجم/أسبوع'],[0.4,'أسرع — 0.4 كجم/أسبوع']]};
+const KCAL_KG=7700;
+const r10=x=>Math.round(x/10)*10;
+
+function load(){try{const s=JSON.parse(localStorage.getItem('takween1')||'null');if(s){Object.assign(S,s.S||{});for(const id of['age','ht','wt','bf','act'])if(s[id]!=null)$(id).value=s[id];}}catch(e){}}
+function save(){try{const o={S};for(const id of['age','ht','wt','bf','act'])o[id]=$(id).value;localStorage.setItem('takween1',JSON.stringify(o));}catch(e){}}
+
+function calc(){
+ const age=+$('age').value,ht=+$('ht').value,wt=+$('wt').value,bf=parseFloat($('bf').value),act=+$('act').value;
+ if(!(age>0&&ht>0&&wt>0))return null;
+ const mif=10*wt+6.25*ht-5*age+(S.sex==='m'?5:-161);
+ const hasBf=bf>2&&bf<70;const lbm=hasBf?wt*(1-bf/100):null;
+ const katch=hasBf?370+21.6*lbm:null;
+ const bmr=hasBf?(mif+katch)/2:mif;
+ const tdee=bmr*act;
+ const cutDef=S.pace.cut*KCAL_KG/7,bulkSur=S.pace.bulk*KCAL_KG/7;
+ const t={cut:tdee-cutDef,recomp:tdee*0.95,maint:tdee,bulk:tdee+bulkSur};
+ const floor=S.sex==='m'?1500:1200;t.cut=Math.max(t.cut,floor,bmr*1.0);
+ return{age,ht,wt,bf:hasBf?bf:null,lbm,mif,katch,bmr,tdee,t};
+}
+
+function macros(kcal,R,goal){
+ // protein g/kg body weight; if high body fat, base it on lean mass
+ const pk={cut:2.2,recomp:2.2,maint:1.8,bulk:1.8}[goal];
+ let p=R.wt*pk;
+ if(R.bf&&R.bf>25)p=R.lbm*(goal==='cut'||goal==='recomp'?2.6:2.3);
+ let f=Math.max(R.wt*0.8,kcal*0.22/9);
+ let c=(kcal-p*4-f*9)/4;
+ if(c<50){c=50;f=Math.max((kcal-p*4-c*4)/9,R.wt*0.5);}
+ return{p:Math.round(p),f:Math.round(f),c:Math.round(c)};
+}
+
+function drawRuler(R){
+ const s=$('ruler');const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const vals=GOALS.map(g=>R.t[g.k]);const lo=Math.min(...vals)-250,hi=Math.max(...vals)+250;
+ const pad=16;const x=v=>W-pad-(v-lo)/(hi-lo)*(W-2*pad); // RTL: higher kcal to the left
+ const step=W<520?500:250;let ticks='';
+ for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){const X=x(v);ticks+=`<line x1="${X}" x2="${X}" y1="${H-40}" y2="${H-30}" stroke="currentColor" opacity=".35"/>`+(W<520&&v%1000?'':`<text x="${X}" y="${H-12}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">${v}</text>`);}
+ let marks='';GOALS.forEach((g,i)=>{const X=x(R.t[g.k]),on=g.k===S.goal;const y=i%2?52:22;
+  marks+=`<line x1="${X}" x2="${X}" y1="${y+10}" y2="${H-40}" stroke="${on?'#ff5a1f':'currentColor'}" stroke-width="${on?3:1.5}" opacity="${on?1:.45}"/>`+
+  `<circle cx="${X}" cy="${H-46}" r="${on?8:5}" fill="${on?'#ff5a1f':'currentColor'}" opacity="${on?1:.55}"/>`+
+  `<text x="${X}" y="${y}" text-anchor="middle" font-size="13" font-weight="${on?700:500}" fill="${on?'#ff5a1f':'currentColor'}">${g.n}</text>`;});
+ s.style.color=getComputedStyle(document.body).color;
+ s.innerHTML=`<rect x="${pad}" y="${H-50}" width="${W-2*pad}" height="8" rx="4" fill="currentColor" opacity=".12"/>`+ticks+marks;
+}
+
+function render(){
+ const R=calc();if(!R){$('tgt').textContent='—';return;}
+ const kcal=r10(R.t[S.goal]);const g=GOALS.find(x=>x.k===S.goal);
+ $('tgt').textContent=kcal.toLocaleString('en');$('tgtName').textContent=g.n;
+ $('goals').innerHTML=GOALS.map(x=>`<button type="button" class="goal" data-k="${x.k}" aria-pressed="${x.k===S.goal}"><b>${x.n}</b><span>${r10(R.t[x.k]).toLocaleString('en')} سعرة</span></button>`).join('');
+ const pw=$('paceWrap');if(S.goal==='cut'||S.goal==='bulk'){pw.hidden=false;$('pace').innerHTML=PACES[S.goal].map(([v,t])=>`<option value="${v}"${v===S.pace[S.goal]?' selected':''}>${t}</option>`).join('');}else pw.hidden=true;
+ // training vs rest day split for recomp (same weekly average)
+ const sp=$('split');
+ if(S.goal==='recomp'){const d=S.days,tr=R.tdee*1.03,rest=(kcal*7-tr*d)/(7-d);
+  sp.innerHTML=`<div>يوم تمرين (${d} أيام)<strong>${r10(tr).toLocaleString('en')}</strong></div><div>يوم راحة (${7-d} أيام)<strong>${r10(rest).toLocaleString('en')}</strong></div>`;sp.hidden=false;}
+ else sp.hidden=true,sp.innerHTML='';
+ const M=macros(kcal,R,S.goal);const tot=M.p*4+M.c*4+M.f*9;
+ const rows=[['بروتين',M.p,4,'var(--p)'],['كارب',M.c,4,'var(--c)'],['دهون',M.f,9,'var(--f)']];
+ $('mac').innerHTML='<h3 style="font-size:17px;margin:0 0 6px">الماكروز اليومية</h3>'+rows.map(([n,gm,k,col])=>{const pc=Math.round(gm*k/tot*100);
+  return `<div class="m"><span>${n}</span><div class="bar"><i style="width:${pc}%;background:${col}"></i></div><em>${gm} جم · ${pc}%</em></div>`}).join('')+
+  `<div class="m"><span style="color:var(--mut)">بروتين/كجم</span><span></span><em>${(M.p/R.wt).toFixed(1)} جم</em></div>`;
+ $('meta').innerHTML=`الأيض الأساسي (BMR): <b>${r10(R.bmr).toLocaleString('en')}</b> · سعرات الثبات (TDEE): <b>${r10(R.tdee).toLocaleString('en')}</b>${R.lbm?` · الكتلة الصافية: <b>${R.lbm.toFixed(1)} كجم</b>`:''}<br>المعادلة: ${R.bf?'متوسط Mifflin-St Jeor و Katch-McArdle':'Mifflin-St Jeor'}. الأرقام <b>تقدير</b> (هامش ±10%) — راقب وزنك أسبوعين وعدّل 100–150 سعرة حسب النتيجة.`;
+ drawRuler(R);save();
+}
+
+load();
+document.querySelectorAll('#sex button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.sex));
+document.querySelectorAll('#days button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==S.days));
+for(const id of['age','ht','wt','bf','act'])$(id).addEventListener('input',render);
+$('sex').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.sex=b.dataset.v;document.querySelectorAll('#sex button').forEach(x=>x.setAttribute('aria-pressed',x===b));render();});
+$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.days=+b.dataset.v;document.querySelectorAll('#days button').forEach(x=>x.setAttribute('aria-pressed',x===b));render();});
+$('goals').addEventListener('click',e=>{const b=e.target.closest('.goal');if(!b)return;S.goal=b.dataset.k;render();});
+$('pace').addEventListener('change',e=>{S.pace[S.goal]=+e.target.value;render();});
+const ro=new ResizeObserver(()=>{const R=calc();if(R)drawRuler(R);});ro.observe($('ruler'));
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+}
+</script>
+</body>
+</html>
