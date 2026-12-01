@@ -1,5 +1,5 @@
 // Offline cache for تكوين. Bump VERSION on every release so phones pick up the update.
-const VERSION = 'takween-v6';
+const VERSION = 'takween-v7';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

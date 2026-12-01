@@ -117,6 +117,16 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .del{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--mut);font-size:18px;cursor:pointer;line-height:1}
 .ate{margin-inline-start:6px}.ate:disabled{color:var(--acc);border-color:var(--acc)}
 .grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:84px;resize:vertical}
+textarea:focus{outline:3px solid var(--acc);outline-offset:1px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.duo .go,.duo .cam{margin:0;min-height:52px;width:100%}
+.prev li{display:grid;grid-template-columns:minmax(0,1fr) 92px auto;gap:8px;align-items:center}
+.prev input{margin:0;min-height:40px;padding:6px 8px;text-align:center}
+.prev li.miss span{color:#d33}
+.tagai{font-size:11px;background:var(--acc2);border-radius:99px;padding:1px 7px;margin-inline-start:4px;white-space:nowrap}
+details.set summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.photo{max-width:100%;max-height:180px;border-radius:12px;display:block;margin-top:10px}
 </style>
 </head>
 <body>
@@ -199,6 +209,16 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     <div class="prog" id="kProg"><i></i></div>
     <div class="mac" id="logMac" style="margin-top:8px"></div>
   </section>
+  <section class="card" style="margin-top:14px" id="quick">
+    <h2>اكتب أو صوّر اللي أكلته</h2>
+    <label>مثال: 280 جرام صدور دجاج، بيضتين، كوب رز
+      <textarea id="qt" placeholder="280 جرام صدور دجاج، بيضتين، كوب رز"></textarea></label>
+    <div class="duo"><button type="button" class="go" id="qtGo">احسب</button><label class="cam" style="margin:0">صوّر الأكل<input id="photoIn" type="file" accept="image/*" capture="environment"></label></div>
+    <img class="photo" id="photoPrev" alt="" hidden>
+    <p class="msg" id="qtMsg">الحساب تقريبي — بدون البهارات والإضافات. الوزن للأكل المطبوخ.</p>
+    <ul class="items prev" id="qtRes"></ul>
+    <button type="button" class="addbtn" id="qtAdd" hidden>أضف الكل للسجل</button>
+  </section>
   <button type="button" class="addbtn" id="openAdd">+ سجّل أكل</button>
   <section class="card panel" id="addBox" hidden>
     <div class="seg" id="addMode"><button type="button" data-v="search" aria-pressed="true">بحث</button><button type="button" data-v="scan" aria-pressed="false">باركود</button><button type="button" data-v="manual" aria-pressed="false">من الملصق</button></div>
@@ -229,7 +249,16 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     <h2>اللي أكلته اليوم</h2>
     <ul class="items log" id="logList"></ul>
   </section>
-  <p class="note">التصوير الذكي للوجبة (يتعرف على الأكل من الصورة) يحتاج ربط بالذكاء الاصطناعي — هذا الخطوة الجاية بعد موافقتك.</p>
+  <details class="card set" style="margin-top:14px" id="aiSet">
+    <summary>ربط الذكاء الاصطناعي (لتصوير الأكل)</summary>
+    <label>المزوّد
+      <select id="aiProv"><option value="gemini">Gemini من Google (فيه استخدام مجاني)</option><option value="claude">Claude API (مدفوع حسب الاستخدام)</option></select></label>
+    <label>مفتاح API<input id="aiKey" type="password" autocomplete="off" placeholder="الصق المفتاح هنا"></label>
+    <p class="msg" id="aiHelp" style="margin-top:-4px"></p>
+    <div class="duo"><button type="button" class="go" id="aiSave">احفظ وجرّب</button><button type="button" class="swap" id="aiDel" style="min-height:52px">احذف المفتاح</button></div>
+    <p class="msg" id="aiMsg"></p>
+  </details>
+  <p class="note">المفتاح ينحفظ على جوالك فقط، ويُرسَل مباشرة لمزوّد الذكاء الاصطناعي اللي اخترته — ما يمر على GitHub ولا على أي سيرفر ثاني.</p>
 </div>
 
 <nav class="tabs" aria-label="التنقل">
@@ -242,7 +271,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 <script>
 {
 const $=id=>document.getElementById(id);
-const S={sex:'m',days:4,goal:'recomp',pace:{cut:0.5,bulk:0.25},meals:4,dayType:'train',mopt:{},tday:0,logs:{},flog:{},custom:[]};
+const S={sex:'m',days:4,goal:'recomp',pace:{cut:0.5,bulk:0.25},meals:4,dayType:'train',mopt:{},tday:0,logs:{},flog:{},custom:[],ai:{prov:'gemini',key:'',model:''}};
 const GOALS=[
  {k:'cut',n:'تنشيف',d:'نزول دهون'},
  {k:'recomp',n:'ريكومب',d:'دهون↓ عضل↑'},
@@ -330,6 +359,8 @@ render();
 // per 100 g (cooked where relevant) — estimates from standard food tables
 const F={
  chicken:{n:'صدر دجاج مشوي',p:31,c:0,f:3.6,k:165},
+ chickenraw:{n:'صدر دجاج نيء',p:22.5,c:0,f:2.6,k:120},
+ thigh:{n:'أفخاذ دجاج مشوية بدون جلد',p:26,c:0,f:10.9,k:209},
  beef:{n:'لحم بقري قليل الدهن',p:26,c:0,f:10,k:200},
  fish:{n:'سلمون مشوي',p:22,c:0,f:12,k:206},
  hamour:{n:'سمك هامور/أبيض مشوي',p:24,c:0,f:2,k:118},
@@ -492,7 +523,7 @@ $('openAdd').addEventListener('click',()=>{$('addBox').hidden=!$('addBox').hidde
 $('addMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setMode(b.dataset.v);});
 function setMode(m){$('addMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===m));for(const x of['search','scan','manual'])$('m-'+x).hidden=x!==m;$('pick').hidden=true;}
 $('q').addEventListener('input',()=>{const q=$('q').value.trim();if(!q){$('qRes').innerHTML='';return;}
- const R=allFoods().filter(f=>f.n.includes(q)).slice(0,20);
+ const nq=norm(q);const hit=new Set(NAL.filter(([k,a])=>a.includes(nq)||nq.includes(a)).map(([k])=>k));const R=allFoods().filter(f=>hit.has(f.id)||norm(f.n).includes(nq)).slice(0,20);
  $('qRes').innerHTML=R.length?R.map(f=>`<li><button type="button" data-id="${esc(f.id)}"><span>${esc(f.n)}</span><small>${Math.round(f.k)} سعرة/100جم</small></button></li>`).join(''):'<li class="msg">ما لقيته — جرّب «من الملصق» أو الباركود.</li>';});
 $('qRes').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const f=allFoods().find(x=>x.id===b.dataset.id);if(f)showPick(f);});
 $('logList').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;const L=S.flog[today()]||[];L.splice(+b.dataset.i,1);save();renderLog();});
@@ -532,6 +563,106 @@ $('mSave').addEventListener('click',()=>{const n=$('mn').value.trim(),k=+$('mk')
 // "I ate this" from the plan
 let lastMeals={};
 $('mealList').addEventListener('click',e=>{const b=e.target.closest('.ate');if(!b)return;for(const[f,q]of lastMeals[b.dataset.s]||[])addEntry(F[f],q);b.textContent='انضافت ✓';b.disabled=true;});
+
+
+/* ---------- FREE TEXT + PHOTO ---------- */
+const AL={chicken:['صدر دجاج','صدور دجاج','صدر الدجاج','دجاج مشوي','دجاج','فراخ','تشكن','chicken'],chickenraw:['صدر دجاج ني','صدور دجاج ني','دجاج ني'],thigh:['فخذ دجاج','افخاذ دجاج','اوراك دجاج'],
+ beef:['لحم بقري','لحم','ستيك','لحم مفروم','beef'],fish:['سلمون','salmon'],hamour:['هامور','سمك','ناجل','فيليه سمك'],tuna:['تونه','تونا','tuna'],eggs:['بيض','بيضه','بيضات','بيضتين','egg'],whites:['بياض بيض','بياض'],
+ yogurt:['زبادي يوناني','زبادي','يوغرت','greek'],whey:['بروتين واي','واي','بروتين باودر','سكوب بروتين','whey'],rice:['رز','ارز','رز ابيض','rice'],potato:['بطاطس','بطاطا','potato'],oats:['شوفان','اوتس','oats'],
+ bread:['خبز بر','خبز اسمر','توست بر'],whitebread:['خبز','صامولي','توست','خبز ابيض','تميس','عيش'],pasta:['مكرونه','باستا','معكرونه','pasta'],dates:['تمر','تمرات','تمرتين','تمره'],banana:['موز','موزه'],
+ oil:['زيت زيتون','زيت'],almonds:['لوز','مكسرات'],pb:['زبده فول سوداني','زبده الفول','peanut'],avocado:['افوكادو'],salad:['سلطه','سلطة خضار'],veg:['خضار','خضروات','بروكلي'],cornflakes:['كورن فليكس','كورنفليكس','حبوب الافطار','سيريال','cornflakes'],
+ milk:['حليب كامل','حليب'],milklow:['حليب قليل الدسم','حليب خالي'],laban:['لبن','روب'],labneh:['لبنه'],cheddar:['جبنه شيدر','شيدر','جبنه'],cottage:['جبنه قريش','قريش','كوتج'],foul:['فول'],hummus:['حمص'],
+ apple:['تفاح','تفاحه'],honey:['عسل'],butter:['زبده'],kabsa:['كبسه','مندي','مظبي'],shawarma:['شاورما','شاورمه']};
+const PIECE={eggs:50,whites:33,dates:8,banana:120,apple:180,bread:35,whitebread:35,shawarma:250,whey:30,tuna:120};
+const CUP={rice:160,milk:245,milklow:245,laban:245,oats:80,cornflakes:30,yogurt:245,pasta:140,foul:250,salad:100,veg:150,kabsa:250};
+const SPOON={oil:13,honey:21,pb:16,butter:14,hummus:30,labneh:30};
+const norm=t=>String(t).replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').toLowerCase().trim();
+const NAL=[];for(const k in AL)for(const a of AL[k])NAL.push([k,norm(a)]);NAL.sort((a,b)=>b[1].length-a[1].length);
+function matchFood(txt){const t=' '+norm(txt).replace(/(^|\s)ال/g,'$1')+' ';const t2=' '+norm(txt)+' ';
+ for(const[k,a]of NAL){if(t2.includes(a)||t.includes(a.replace(/^ال/,'')))return k;}
+ const c=S.custom.find(x=>t2.includes(norm(x.n))||norm(x.n).includes(norm(txt).trim()));return c?{custom:c}:null;}
+function parseSeg(seg){
+ const raw=seg.trim();if(!raw)return null;let t=norm(raw);
+ let num=null;const m=t.match(/(\d+(?:\.\d+)?)/);if(m)num=+m[1];
+ if(num==null){if(/نص|نصف/.test(t))num=0.5;else if(/ربع/.test(t))num=0.25;else if(/(تين|ين)(\s|$)/.test(t)&&/(بيضتين|حبتين|تمرتين|كوبين|ملعقتين|شريحتين|سكوبين|موزتين|علبتين|تفاحتين)/.test(t))num=2;else if(/ثلاث/.test(t))num=3;else if(/اربع/.test(t))num=4;}
+ const f=matchFood(t);if(!f)return{raw,miss:true};
+ const food=f.custom?f.custom:F[f];const key=f.custom?null:f;
+ let g;
+ if(/كيلو|كجم|kg/.test(t))g=(num||1)*1000;
+ else if(/جرام|غرام|جم|(^|\s)غ(\s|$)|\dg|gram/.test(t))g=num||100;
+ else if(/سكوب/.test(t))g=(num||1)*30;
+ else if(/كوب|كاسه|كاس/.test(t))g=(num||1)*(CUP[key]||200);
+ else if(/ملعق|ملاعق/.test(t))g=(num||1)*(SPOON[key]||15);
+
+ else if(/علب/.test(t))g=(num||1)*(key==='tuna'?120:200);
+ else if(/حب|شريح|بيض|تمر|موز|تفاح|ساندو/.test(t)||PIECE[key]&&num!=null&&num<20)g=(num||1)*(PIECE[key]||food.u?.[0]||100);
+ else g=num!=null&&num>=20?num:(num||1)*(PIECE[key]||CUP[key]||100);
+ return{raw,food,q:Math.round(g)};
+}
+let pending=[];
+function per100(it){return{n:it.name,k:it.kcal/it.grams*100,p:it.protein/it.grams*100,c:it.carbs/it.grams*100,f:it.fat/it.grams*100};}
+function renderPending(){
+ $('qtRes').innerHTML=pending.map((x,i)=>x.miss?`<li class="miss"><span>${esc(x.raw)} — ما عرفته${S.ai.key?'':'. اكتبه بشكل ثاني أو اربط الذكاء الاصطناعي تحت'}</span><span></span><button type="button" class="del" data-i="${i}">×</button></li>`
+  :`<li><span>${esc(x.food.n)}${x.ai?'<span class="tagai">ذكاء اصطناعي</span>':''}<br><small style="color:var(--mut)">${Math.round(x.food.k*x.q/100)} سعرة · ب ${Math.round(x.food.p*x.q/100)} · ك ${Math.round(x.food.c*x.q/100)} · د ${Math.round(x.food.f*x.q/100)}</small></span><input type="number" inputmode="decimal" value="${x.q}" data-i="${i}" aria-label="الجرامات"><button type="button" class="del" data-i="${i}">×</button></li>`).join('');
+ const ok=pending.filter(x=>!x.miss);$('qtAdd').hidden=!ok.length;
+ if(ok.length){const k=ok.reduce((a,x)=>a+x.food.k*x.q/100,0);$('qtAdd').textContent=`أضف الكل للسجل (${Math.round(k)} سعرة)`;}
+}
+$('qtRes').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null||!pending[i])return;pending[i].q=+e.target.value||0;const li=e.target.closest('li');const x=pending[i];li.querySelector('small').textContent=`${Math.round(x.food.k*x.q/100)} سعرة · ب ${Math.round(x.food.p*x.q/100)} · ك ${Math.round(x.food.c*x.q/100)} · د ${Math.round(x.food.f*x.q/100)}`;const ok=pending.filter(x=>!x.miss);$('qtAdd').textContent=`أضف الكل للسجل (${Math.round(ok.reduce((a,x)=>a+x.food.k*x.q/100,0))} سعرة)`;});
+$('qtRes').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;pending.splice(+b.dataset.i,1);renderPending();});
+$('qtAdd').addEventListener('click',()=>{for(const x of pending)if(!x.miss&&x.q>0)addEntry(x.food,x.q);pending=[];renderPending();$('qt').value='';$('photoPrev').hidden=true;$('qtMsg').textContent='انضافت ✓';renderLog();});
+const qmsg=(t,err)=>{const m=$('qtMsg');m.textContent=t;m.classList.toggle('err',!!err);};
+$('qtGo').addEventListener('click',async()=>{const txt=$('qt').value.trim();if(!txt){$('qt').focus();return;}
+ pending=[];for(const part of txt.split(/[،,\n+؛;]/)){const whole=parseSeg(part);if(!whole)continue;const bits=part.split(/\s+و(?=\S)/);
+  if(bits.length>1){const pb=bits.map(parseSeg).filter(Boolean);if(pb.every(x=>!x.miss)||whole.miss){pending.push(...pb);continue;}}pending.push(whole);}
+ const miss=pending.filter(x=>x.miss);
+ if(miss.length&&S.ai.key){qmsg('أسأل الذكاء الاصطناعي عن: '+miss.map(x=>x.raw).join('، ')+'…');renderPending();
+  try{const r=await aiAsk(miss.map(x=>x.raw).join('\n'),null);pending=pending.filter(x=>!x.miss).concat(r.items.map(it=>({food:per100(it),q:Math.round(it.grams),ai:1})));qmsg('الحساب تقريبي — راجع الجرامات وعدّلها إذا تبي.');}
+  catch(e){qmsg('ما قدرت أوصل للذكاء الاصطناعي: '+e.message,1);}}
+ else qmsg(miss.length?'فيه أكل ما عرفته — اكتبه بكلمة ثانية (مثلاً «رز» بدل «أرز بخاري»).':'الحساب تقريبي — راجع الجرامات وعدّلها إذا تبي.',!!miss.length);
+ renderPending();});
+
+// image -> small jpeg base64
+async function shrink(file,max=1024){const bmp=await createImageBitmap(file);const sc=Math.min(1,max/Math.max(bmp.width,bmp.height));const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*sc);cv.height=Math.round(bmp.height*sc);cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',0.85);}
+const PROMPT=`أنت أخصائي تغذية. قدّر الأكل الموجود (في الصورة أو النص). إذا الصورة فيها ملصق قيم غذائية، اقرأ الأرقام منه بدقة واحسب حصة واحدة.
+قواعد: الأوزان للأكل المطبوخ كما يؤكل. تجاهل البهارات والصلصات الخفيفة. إذا المستخدم كتب وزن، التزم فيه. القيم للكمية كاملة (مو لكل 100 جم).
+أرجع JSON فقط بهذا الشكل بدون أي كلام ثاني:
+{"items":[{"name":"اسم الأكل بالعربي","grams":0,"kcal":0,"protein":0,"carbs":0,"fat":0}],"note":"ملاحظة قصيرة بالعربي"}`;
+function parseJSON(t){const m=String(t).match(/\{[\s\S]*\}/);if(!m)throw new Error('رد غير مفهوم');const j=JSON.parse(m[0]);if(!Array.isArray(j.items)||!j.items.length)throw new Error('ما تعرّف على أكل');
+ j.items=j.items.map(i=>({name:String(i.name||'أكل').slice(0,60),grams:Math.max(1,+i.grams||100),kcal:+i.kcal||0,protein:+i.protein||0,carbs:+i.carbs||0,fat:+i.fat||0}));return j;}
+async function geminiModel(key){
+ if(S.ai.model)return S.ai.model;
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key='+encodeURIComponent(key));const j=await r.json();if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));
+ const ms=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/gemini-[\d.]+-flash/.test(m.name)&&!/(image|tts|audio|live|thinking|exp|8b)/.test(m.name));
+ const ver=n=>parseFloat((n.match(/gemini-([\d.]+)/)||[0,0])[1]);
+ ms.sort((a,b)=>(/preview/.test(a.name)-/preview/.test(b.name))||(/lite/.test(a.name)-/lite/.test(b.name))||ver(b.name)-ver(a.name));
+ if(!ms.length)throw new Error('ما لقيت موديل Gemini مناسب');S.ai.model=ms[0].name.replace('models/','');save();return S.ai.model;}
+async function aiAsk(text,img){
+ const{prov,key}=S.ai;if(!key)throw new Error('ما فيه مفتاح');
+ const prompt=PROMPT+(text?'\n\nالنص: '+text:'');
+ if(prov==='gemini'){const model=await geminiModel(key);const parts=[{text:prompt}];if(img)parts.push({inline_data:{mime_type:'image/jpeg',data:img.split(',')[1]}});
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{parts}],generationConfig:{temperature:0.2,responseMimeType:'application/json'}})});
+  const j=await r.json();if(!r.ok){if(r.status===404){S.ai.model='';save();}throw new Error(j.error?.message||('HTTP '+r.status));}
+  return parseJSON((j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join(''));}
+ const content=[];if(img)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:img.split(',')[1]}});content.push({type:'text',text:prompt});
+ const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:S.ai.model||'claude-haiku-5-5',max_tokens:1024,messages:[{role:'user',content}]})});
+ const j=await r.json();if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));return parseJSON((j.content||[]).map(c=>c.text||'').join(''));}
+$('photoIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(!S.ai.key){qmsg('التصوير يحتاج ربط الذكاء الاصطناعي — افتح «ربط الذكاء الاصطناعي» تحت وحط المفتاح.',1);$('aiSet').open=true;$('aiSet').scrollIntoView({behavior:'smooth'});return;}
+ try{const img=await shrink(f);$('photoPrev').src=img;$('photoPrev').hidden=false;qmsg('أحلل الصورة… (ثواني)');
+  const extra=$('qt').value.trim();const r=await aiAsk(extra?('ملاحظة المستخدم عن الصورة: '+extra):'',img);
+  pending=r.items.map(it=>({food:per100(it),q:Math.round(it.grams),ai:1}));renderPending();qmsg((r.note?r.note+' — ':'')+'تقدير من الصورة (±20–30%). عدّل الجرامات إذا تعرف الوزن.');}
+ catch(err){qmsg('ما قدرت أحلل الصورة: '+err.message,1);}});
+
+// settings
+function aiUI(){$('aiProv').value=S.ai.prov;$('aiKey').value=S.ai.key?'••••••••'+S.ai.key.slice(-4):'';
+ $('aiHelp').innerHTML=S.ai.prov==='gemini'?'تطلع المفتاح من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> بحساب Google.':'تطلع المفتاح من <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a> (يحتاج رصيد).';
+ $('aiMsg').textContent=S.ai.key?('مربوط ✓ '+(S.ai.model?'('+S.ai.model+')':'')):'غير مربوط.';}
+$('aiProv').addEventListener('change',()=>{S.ai.prov=$('aiProv').value;S.ai.model='';save();aiUI();});
+$('aiSave').addEventListener('click',async()=>{const v=$('aiKey').value.trim();if(v&&!v.startsWith('••'))S.ai.key=v;if(!S.ai.key){$('aiKey').focus();return;}S.ai.model='';save();
+ $('aiMsg').textContent='أجرّب المفتاح…';try{const r=await aiAsk('100 جرام رز مطبوخ',null);$('aiMsg').textContent=`شغّال ✓ — تجربة: 100 جم رز = ${Math.round(r.items[0].kcal)} سعرة${S.ai.model?' ('+S.ai.model+')':''}`;$('aiKey').value='••••••••'+S.ai.key.slice(-4);}
+ catch(e){$('aiMsg').textContent='المفتاح ما اشتغل: '+e.message;}});
+$('aiDel').addEventListener('click',()=>{S.ai.key='';S.ai.model='';save();aiUI();});
+aiUI();
 
 /* ---------- ROUTER ---------- */
 function route(){
