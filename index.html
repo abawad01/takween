@@ -620,7 +620,8 @@ const EX={
  pullup:['عقلة','Pull Up','3 × أقصى عدد (6–10)','2 د'],
  thrust:['هيب ثرست','Barbell Hip Thrust','3 × 8–10','90 ث'],
  hammer:['هامر كيرل','Hammer Curl','2 × 10–12','60 ث'],
- ohtri:['ترايسبس فوق الرأس','Overhead Cable Triceps Extension','2 × 10–12','60 ث']};
+ ohtri:['ترايسبس فوق الرأس','Overhead Cable Triceps Extension','2 × 10–12','60 ث'],
+ decline:['صدر نازل','Decline Bench Press','3 × 8–10','2 د'],fly:['تفتيح صدر','Chest Fly','3 × 12','60 ث'],dips:['متوازي','Dips','3 × 8–12','90 ث'],shrug:['ترابيس','Shrug','3 × 12','60 ث'],calf:['سمانة','Calf Raise','3 × 12–15','60 ث'],legext:['رفرفة أمامي','Leg Extension','3 × 12','60 ث']};
 const DAYS=[
  {n:'A',f:'قوة: سكوات + بنش',e:['squat','bench','row','rdl','lat','crunch']},
  {n:'B',f:'قوة: ديدلفت + أكتاف',e:['dead','ohp','pulldown','bss','curl','push']},
@@ -927,23 +928,32 @@ function localReport(){
 
 
 /* ---------- VOICE WORKOUT LOG ---------- */
-const EXAL={dead:['ديد ليفت','ديدلفت','ديدليفت','ديد لفت','رفعه ميته','رفعه الميته','deadlift'],squat:['سكوات','سكوت','اسكوات','قرفصاء','squat'],bench:['بنش برس','بنش','ضغط صدر بالبار','bench'],
+const EXAL={dead:['ديد ليفت','ديدلفت','ديدليفت','ديد لفت','رفعه ميته','رفعه الميته','deadlift'],squat:['سكوات','سكوت','اسكوات','قرفصاء','squat'],bench:['بنش برس','بنش مستوي','صدر مستوي','صدر بالبار','ضغط صدر مستوي','ضغط صدر بالبار','بنش','bench'],
  row:['تجديف بالبار','باربل رو','تجديف','row'],rdl:['رفعه رومانيه','رومانيان','رومانيه','rdl'],lat:['رفرفه جانبي','رفرفه جانبيه','لاترال','جانبي'],crunch:['كرنش','بطن'],
  ohp:['ضغط اكتاف','اوفرهيد برس','شولدر برس','ضغط كتف','اكتاف'],pulldown:['سحب امامي','لات بول داون','بول داون','سحب'],bss:['سكوات بلغاري','بلغاري','سبلت سكوات'],curl:['بايسبس','كيرل','باي'],
- push:['ترايسبس كيبل','بوش داون','ترايسبس','تراي'],legpress:['ليق برس','ليج برس','دفع رجل','دفع الرجل'],incdb:['صدر عالي','انكلاين','انكلين'],csrow:['تجديف مع سند','تجديف سند'],
- legcurl:['ثني ارجل','ليق كيرل','ليج كيرل','خلفي'],face:['فيس بول'],plank:['بلانك'],hack:['هاك سكوات','هاك'],dbbench:['بنش دمبل','صدر دمبل'],pullup:['عقله','بول اب','بول اب'],
+ push:['ترايسبس كيبل','بوش داون','ترايسبس','تراي'],legpress:['ليق برس','ليج برس','دفع رجل','دفع الرجل'],incdb:['صدر عالي','بنش عالي','انكلاين','انكلين'],csrow:['تجديف مع سند','تجديف سند'],
+ legcurl:['ثني ارجل','ليق كيرل','ليج كيرل','خلفي'],face:['فيس بول'],plank:['بلانك'],hack:['هاك سكوات','هاك'],dbbench:['بنش دمبل','صدر مستوي دمبل','صدر دمبل'],decline:['صدر نازل','بنش نازل','دكلاين'],fly:['تفتيح صدر','فلاي','تفتيح'],dips:['متوازي','ديبس'],shrug:['ترابيس','شرق'],calf:['سمانه','بطات'],legext:['رفرفه امامي','ليق اكستنشن','امامي رجل'],pullup:['عقله','بول اب','بول اب'],
  thrust:['هيب ثرست','ثرست'],hammer:['هامر'],ohtri:['ترايسبس فوق الراس','ترايسبس فوق','اوفرهيد ترايسبس']};
 const EXN=[];for(const k in EXAL)for(const a of EXAL[k])EXN.push([k,norm(a)]);EXN.sort((a,b)=>b[1].length-a[1].length);
 const NUMW=[['خمسطعش',15],['خمسة عشر',15],['خمسه عشر',15],['اثنعش',12],['اثنا عشر',12],['ثنعش',12],['احدعش',11],['حدعش',11],['عشرين',20],['ميتين',200],['ميه',100],['مية',100],['عشره',10],['عشر',10],['تسعه',9],['تسع',9],['ثمانيه',8],['ثمنه',8],['ثمان',8],['سبعه',7],['سبع',7],['سته',6],['خمسه',5],['خمس',5],['اربعه',4],['اربع',4],['ثلاثه',3],['ثلاث',3],['ثنتين',2],['اثنين',2],['واحد',1]];
 function words2num(t){for(const[w,n]of NUMW)t=t.replace(new RegExp('(^|\\s|و)'+w+'(?=\\s|$)','g'),(m,p)=>(p==='و'?' ':p)+n);return t;}
 function parseWorkout(txt){
- let t=words2num(norm(txt).replace(/كل\s*(?:وحده|واحده)/g,'كل مجموعه')).replace(/[،,؛;\n.]+/g,' ، ').replace(/\s+/g,' ');
- const hits=[];const taken=new Array(t.length).fill(false);
- for(const[k,a]of EXN){let i=-1;while((i=t.indexOf(a,i+1))!==-1){if(taken.slice(i,i+a.length).some(Boolean))continue;for(let j=i;j<i+a.length;j++)taken[j]=true;hits.push({k,i,len:a.length});}}
+ let t=words2num(norm(txt).replace(/كل\s*(?:وحده|واحده)/g,'كل مجموعه'));
+ // split into segments: punctuation + connector verbs ("ولعبت", "وبعدين", "ثم"...)
+ t=t.replace(/(^|\s)و?(?:لعبت|تمرنت|سويت|دربت|اديت|بعدين|بعدها|ثم)(?=\s|$)/g,' ، ').replace(/[،,؛;\n.]+/g,' ، ').replace(/\s+/g,' ');
+ const FILL=/(^|\s)(?:اليوم|تمرين|التمرين|على|عشان|كمان|بس|يعني|انا|حقي|ب?وزن)(?=\s|$)/g;
+ const hits=[];let off=0;
+ for(const segRaw of t.split('،')){const seg=segRaw;const base=off;off+=segRaw.length+1;
+  const taken=new Array(seg.length).fill(false);const sh=[];
+  for(const[k,a]of EXN){let i=-1;while((i=seg.indexOf(a,i+1))!==-1){if(taken.slice(i,i+a.length).some(Boolean))continue;for(let j=i;j<i+a.length;j++)taken[j]=true;sh.push({k,i:base+i,len:a.length});}}
+  if(sh.length){hits.push(...sh);continue;}
+  if(!/\d/.test(seg))continue;
+  const name=seg.slice(0,seg.search(/\d/)).replace(FILL,' ').replace(/\s+/g,' ').trim();
+  if(name.length>=2)hits.push({k:'x:'+name.slice(0,30),i:base+seg.indexOf(name),len:name.length});
+ }
  hits.sort((a,b)=>a.i-b.i);
  const out=[];
- if(!hits.length){const name=t.replace(/[\d.]+.*$/,'').trim();if(name)hits.push({k:'x:'+name.slice(0,30),i:0,len:name.length});}
- hits.forEach((h,n)=>{const seg=t.slice(h.i+h.len,n+1<hits.length?hits[n+1].i:t.length).replace(/^\s*و/,'');
+ hits.forEach((h,n)=>{let seg=t.slice(h.i+h.len,n+1<hits.length?hits[n+1].i:t.length).replace(/^\s*و/,'');const ci=seg.indexOf('،');if(ci>=0&&/\d/.test(seg.slice(0,ci)))seg=seg.slice(0,ci);
   let w=null,sets=null,reps=null,list=null,assumed=false;let rest=seg;
   let m=rest.match(/(\d+(?:\.\d+)?)\s*(?:كيلو|كجم|كغ|كيلوجرام|كيلوغرام|kg)/);if(m){w=+m[1];rest=rest.replace(m[0],' ');}
   m=rest.match(/(\d+)\s*(?:x|×|\*|في|ب)\s*(\d+)/);if(m){sets=+m[1];reps=+m[2];rest=rest.replace(m[0],' ');}
@@ -959,14 +969,15 @@ function parseWorkout(txt){
  });
  return out;
 }
+window.__pw=t=>parseWorkout(t);
 const vol=e=>(e.w||0)*(e.list.reduce((a,b)=>a+b,0));
 $('vSave').addEventListener('click',()=>{if(rec){listening=false;rec.stop();}
  const t=$('vt').value.trim();if(!t){$('vt').focus();return;}
  const d=today();(S.wnotes[d]=S.wnotes[d]||[]).push(t);
  const ex=parseWorkout(t).filter(e=>e.list.length);const day=(S.wlog[d]=S.wlog[d]||{});const dl=DAYS[plan()[S.tday]].n;
- for(const e of ex){day[e.k]={w:e.w,r:e.list.join(','),d:dl,name:e.name};if(e.w&&EX[e.k])S.logs[e.k]=e.w;}
+ const notes=[];for(const e of ex){if(!e.w&&S.logs[e.k]){e.w=S.logs[e.k];notes.push(`وزن ${e.name} من آخر مرة (${e.w} كجم)`);}if(e.assumed)notes.push(`عدد مجموعات ${e.name} من خطتك (${e.list.length})`);day[e.k]={w:e.w,r:e.list.join(','),d:dl,name:e.name};if(e.w&&EX[e.k])S.logs[e.k]=e.w;}
  const ks=Object.keys(S.wnotes).sort();while(ks.length>90)delete S.wnotes[ks.shift()];
- save();$('vt').value='';$('vMsg').textContent=ex.length?`انحفظ ✓ — وحسبت ${ex.length} تمرين في المجموع تحت.`:'انحفظ ✓';renderTrain();});
+ save();$('vt').value='';$('vMsg').textContent=ex.length?`انحفظ ✓ — ${ex.length} تمارين: ${ex.map(e=>e.name).join('، ')}.`+(notes.length?` افتراض: ${notes.join('، ')} — عدّلها إذا غلط.`:''):'انحفظ ✓';renderTrain();});
 function renderToday(){
  const day=S.wlog[today()]||{};const E=Object.entries(day);let tv=0,ts=0,tr=0;
  $('todayBox').hidden=!E.length&&!(S.wnotes[today()]||[]).length;
