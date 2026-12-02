@@ -308,14 +308,14 @@ input,select,textarea{background:var(--card2);border:1px solid var(--line);borde
   <p class="lead" id="trainLead"></p>
   <section class="card" style="margin-top:14px" id="voiceBox">
     <div class="shead"><h2 style="font-size:19px">سجّل تمرينك بصوتك</h2><button type="button" class="micb" id="micBtn" aria-label="تكلّم"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
-    <textarea id="vt" placeholder="مثال: ديد ليفت 150 كيلو 3 جلسات 5 تكرارات، وسكوات 100 كيلو 8 8 7"></textarea>
-    <p class="msg" id="vMsg">اضغط المايك وتكلّم — أو اضغط على الخانة واستخدم مايك الكيبورد.</p>
-    <ul class="items prev" id="vRes"></ul>
-    <div class="duo"><button type="button" class="go" id="vGo">افهم التمرين</button><button type="button" class="addbtn" id="vSave" style="margin:0" hidden>سجّل</button></div>
+    <textarea id="vt" placeholder="اضغط المايك وتكلّم… كل اللي تقوله ينكتب هنا"></textarea>
+    <p class="msg" id="vMsg">اضغط المايك مرة وتكلّم براحتك، واضغطه مرة ثانية إذا خلصت.</p>
+    <button type="button" class="addbtn" id="vSave">احفظ</button>
   </section>
   <section class="card" style="margin-top:14px" id="todayBox">
     <h2 style="font-size:19px;margin:0 0 6px">تمرين اليوم</h2><p class="tag" id="volTot" style="display:inline-block;margin:0 0 10px;padding:6px 12px;font-size:13px"></p>
     <ul class="eat" id="todayList"></ul>
+    <div id="todayNotes"></div>
   </section>
   <div class="seg daytabs" id="dayTabs" style="margin-top:18px"></div>
   <section class="card" id="exList" style="margin-top:12px"></section>
@@ -420,7 +420,7 @@ input,select,textarea{background:var(--card2);border:1px solid var(--line);borde
 <script>
 {
 const $=id=>document.getElementById(id);
-const S={sex:'m',days:4,goal:'recomp',pace:{cut:0.5,bulk:0.25},meals:4,dayType:'train',mopt:{},tday:0,logs:{},flog:{},custom:[],ai:{prov:'gemini',key:'',model:''},wlog:{},weights:{},chat:[]};
+const S={sex:'m',days:4,goal:'recomp',pace:{cut:0.5,bulk:0.25},meals:4,dayType:'train',mopt:{},tday:0,logs:{},flog:{},custom:[],ai:{prov:'gemini',key:'',model:''},wlog:{},weights:{},chat:[],wnotes:{}};
 const GOALS=[
  {k:'cut',n:'تنشيف',d:'نزول دهون'},
  {k:'recomp',n:'ريكومب',d:'دهون↓ عضل↑'},
@@ -960,37 +960,37 @@ function parseWorkout(txt){
  return out;
 }
 const vol=e=>(e.w||0)*(e.list.reduce((a,b)=>a+b,0));
-let vPending=[];
-function renderVPending(){
- $('vRes').innerHTML=vPending.map((e,i)=>`<li><span><b>${esc(e.name)}</b><small style="display:block;color:var(--mut)">${e.w?e.w+' كجم × ':''}${e.list.length?e.list.length+' مجموعات ('+e.list.join('، ')+')':'<span style="color:#d33">ما فهمت التكرارات</span>'}${e.assumed?' · عدد المجموعات افتراض من خطتك':''}${e.w&&e.list.length?' · مجموع '+vol(e).toLocaleString('en')+' كجم':''}</small></span><span></span><button type="button" class="del" data-i="${i}">×</button></li>`).join('');
- $('vSave').hidden=!vPending.some(e=>e.list.length);
-}
-$('vGo').addEventListener('click',()=>{const t=$('vt').value.trim();if(!t){$('vt').focus();return;}vPending=parseWorkout(t);
- $('vMsg').textContent=vPending.length?'راجع وعدّل إذا فيه غلط، ثم سجّل.':'ما فهمت اسم التمرين — قل الاسم ثم الوزن والتكرارات.';renderVPending();});
-$('vRes').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;vPending.splice(+b.dataset.i,1);renderVPending();});
-$('vSave').addEventListener('click',()=>{const d=today();const day=(S.wlog[d]=S.wlog[d]||{});const dl=DAYS[plan()[S.tday]].n;
- for(const e of vPending){if(!e.list.length)continue;day[e.k]={w:e.w,r:e.list.join(','),d:dl,name:e.name};if(e.w&&EX[e.k])S.logs[e.k]=e.w;}
- save();vPending=[];$('vt').value='';renderVPending();$('vMsg').textContent='انحفظ ✓';renderTrain();});
+$('vSave').addEventListener('click',()=>{if(rec){listening=false;rec.stop();}
+ const t=$('vt').value.trim();if(!t){$('vt').focus();return;}
+ const d=today();(S.wnotes[d]=S.wnotes[d]||[]).push(t);
+ const ex=parseWorkout(t).filter(e=>e.list.length);const day=(S.wlog[d]=S.wlog[d]||{});const dl=DAYS[plan()[S.tday]].n;
+ for(const e of ex){day[e.k]={w:e.w,r:e.list.join(','),d:dl,name:e.name};if(e.w&&EX[e.k])S.logs[e.k]=e.w;}
+ const ks=Object.keys(S.wnotes).sort();while(ks.length>90)delete S.wnotes[ks.shift()];
+ save();$('vt').value='';$('vMsg').textContent=ex.length?`انحفظ ✓ — وحسبت ${ex.length} تمرين في المجموع تحت.`:'انحفظ ✓';renderTrain();});
 function renderToday(){
  const day=S.wlog[today()]||{};const E=Object.entries(day);let tv=0,ts=0,tr=0;
+ $('todayBox').hidden=!E.length&&!(S.wnotes[today()]||[]).length;
  $('todayList').innerHTML=E.length?E.map(([k,v])=>{const reps=String(v.r||'').split(/[^\d]+/).filter(Boolean).map(Number);const V=(v.w||0)*reps.reduce((a,b)=>a+b,0);tv+=V;ts+=reps.length;tr+=reps.reduce((a,b)=>a+b,0);
   return `<li><span><b>${esc(v.name||(EX[k]?EX[k][0]:k))}</b><small>${v.w?v.w+' كجم · ':''}${reps.length} مجموعات (${reps.join('، ')})</small></span><em>${V?V.toLocaleString('en')+' كجم':reps.reduce((a,b)=>a+b,0)+' تكرار'}</em><button type="button" class="del" data-k="${esc(k)}" aria-label="حذف">×</button></li>`}).join(''):'<li class="empty">ما سجّلت تمرين اليوم.</li>';
+ const N=S.wnotes[today()]||[];$('todayNotes').innerHTML=N.map((n,i)=>`<div class="report" style="margin-top:10px;font-size:15px">${esc(n)}<br><button type="button" class="swap" data-n="${i}" style="min-height:34px;margin-top:6px">حذف</button></div>`).join('');
  $('volTot').textContent=E.length?`المجموع ${tv.toLocaleString('en')} كجم · ${ts} مجموعة · ${tr} تكرار`:'';
 }
+$('todayNotes').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const N=S.wnotes[today()];if(N){N.splice(+b.dataset.n,1);save();renderTrain();}});
 $('todayList').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;const d=S.wlog[today()];if(d){delete d[b.dataset.k];save();renderTrain();}});
 // microphone (Web Speech API) with keyboard-dictation fallback
-let rec=null;
-$('micBtn').addEventListener('click',()=>{
+let rec=null,listening=false;
+function startRec(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){$('vMsg').textContent='المايك المباشر غير مدعوم هنا — اضغط على الخانة واستخدم زر المايك في الكيبورد.';$('vt').focus();return;}
- if(rec){rec.stop();return;}
- rec=new SR();rec.lang='ar-SA';rec.interimResults=true;rec.continuous=false;const base=$('vt').value.trim();
- rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;$('vt').value=(base?base+'، ':'')+t;};
- rec.onerror=e=>{$('vMsg').textContent=e.error==='not-allowed'?'المايك مرفوض — اسمح له من الإعدادات، أو استخدم مايك الكيبورد.':'ما قدرت أسمعك ('+e.error+') — جرّب مايك الكيبورد.';};
- rec.onend=()=>{rec=null;$('micBtn').classList.remove('on');if($('vt').value.trim())$('vGo').click();};
- try{rec.start();$('micBtn').classList.add('on');$('vMsg').textContent='أسمعك… قل التمرين والوزن والتكرارات.';}catch(err){rec=null;$('vMsg').textContent='ما قدرت أشغّل المايك — استخدم مايك الكيبورد.';}
-});
-
+ rec=new SR();rec.lang='ar-SA';rec.interimResults=true;rec.continuous=true;
+ let base=$('vt').value.trim();
+ rec.onresult=e=>{let fin='',tmp='';for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else tmp+=r[0].transcript;}
+  $('vt').value=((base?base+' ':'')+fin+tmp).replace(/\s+/g,' ');};
+ rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){listening=false;$('vMsg').textContent='المايك غير مسموح هنا — اضغط على الخانة واستخدم مايك الكيبورد (نفس النتيجة).';}};
+ rec.onend=()=>{if(listening){base=$('vt').value.trim();try{rec.start();return;}catch(err){}}rec=null;listening=false;$('micBtn').classList.remove('on');if($('vMsg').textContent.startsWith('أسمعك'))$('vMsg').textContent='خلصت ✓ — عدّل النص إذا تبي، ثم احفظ.';};
+ try{rec.start();listening=true;$('micBtn').classList.add('on');$('vMsg').textContent='أسمعك… تكلّم براحتك، واضغط المايك إذا خلصت.';}catch(err){rec=null;$('vMsg').textContent='ما قدرت أشغّل المايك — استخدم مايك الكيبورد.';}
+}
+$('micBtn').addEventListener('click',()=>{if(rec){listening=false;rec.stop();return;}startRec();});
 /* ---------- ROUTER ---------- */
 function route(){
  const v=['calc','log','food','train','coach'].includes(location.hash.slice(1))?location.hash.slice(1):'log';
