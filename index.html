@@ -238,6 +238,17 @@ input,select,textarea{background:var(--card2);border:1px solid var(--line);borde
 .erow label{margin:0;font-size:11px}
 .mini{display:flex;gap:4px}.mini button{width:34px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;font-size:15px}
 .hero2 .sv b{display:block;font-size:22px}.hero2 .sv small{font-size:12px;opacity:.75}
+.fstage{position:relative;margin-top:12px;border-radius:18px;overflow:hidden;background:#000}
+.fstage video{display:block;width:100%;max-height:70vh;object-fit:contain}
+.fstage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fguide summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center;color:var(--acc)}
+.fguide ul{margin:4px 0 8px;padding-inline-start:18px;font-size:14px;line-height:1.7}
+.fb{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.fb li{background:var(--card2);border-radius:14px;padding:10px 12px;font-size:15px}
+.fb li.ok{border-inline-start:4px solid #22a55a}.fb li.warn{border-inline-start:4px solid var(--acc)}.fb li.info{border-inline-start:4px solid #4da3ff}
+#fOut .scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.rt{min-width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+.rt th,.rt td{padding:6px 5px;font-size:13px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.rt th{color:var(--mut);font-weight:500;font-size:12px}
 .report{background:var(--card);border-radius:22px;padding:16px;margin-top:14px;white-space:pre-wrap;line-height:1.7}
 </style>
 </head>
@@ -340,6 +351,26 @@ input,select,textarea{background:var(--card2);border:1px solid var(--line);borde
     <div id="todayNotes"></div>
     <div class="tip"><b>قاعدة التقدم:</b> إذا كمّلت كل الجلسات بالتكرارات المطلوبة، زِد الوزن المرة الجاية (2.5 كجم للمركبة، 1–2 كجم للعزل).</div>
   </div>
+
+  <section class="card" style="margin-top:18px" id="formBox">
+    <h2 style="font-size:19px">حلّل فورمك بالفيديو</h2>
+    <p class="msg" style="margin-top:0">صوّر رفعتك <b>من الجنب</b>، والجسم كامل ظاهر من الراس للقدم، والجوال ثابت على مستوى الورك. التحليل يصير على جوالك.</p>
+    <details class="fguide"><summary>أفضل زوايا التصوير</summary>
+      <ul>
+        <li><b>من الجنب (المدعوم حالياً):</b> مسار البار، وضعية الكتف والبداية، زوايا الورك والركبة، العمق، القفل.</li>
+        <li><b>من الأمام بزاوية 45°:</b> حركة البار، القفل، استقامة الذراع — قريباً.</li>
+        <li><b>من الخلف بزاوية 45°:</b> وضعية الورك، زاوية الساق والجذع، أعلى الظهر — قريباً.</li>
+      </ul></details>
+    <div class="row" style="margin-top:10px">
+      <label>التمرين<select id="fEx"><option value="dead">ديد ليفت</option><option value="rdl">RDL رومانية</option><option value="squat">سكوات</option></select></label>
+      <label>الوزن (كجم)<input id="fW" type="number" inputmode="decimal" step="0.5" placeholder="اختياري"></label>
+    </div>
+    <label class="cam" style="margin-top:4px">اختر فيديو أو صوّر<input id="fIn" type="file" accept="video/*"></label>
+    <p class="msg" id="fMsg"></p>
+    <div class="prog" id="fProg" hidden><i style="width:0"></i></div>
+    <div class="fstage" id="fStage" hidden><video id="fv" playsinline muted controls></video><canvas id="fc"></canvas></div>
+    <div id="fOut"></div>
+  </section>
 
   <div id="editorBox" hidden>
     <p class="msg">عدّل أي خانة وتنحفظ مباشرة. تقدر تضيف تمارين بالكلام: «ديد ليفت 4 جلسات 5 تكرارات 140 كيلو، بنش 3 في 8 80 كيلو».</p>
@@ -976,6 +1007,104 @@ function parseWorkout(txt){
  return out;
 }
 window.__pw=t=>parseWorkout(t);
+/* ---------- FORM ANALYSIS (MediaPipe Pose, on-device) ---------- */
+const MPV='0.5.1675469404';
+const MPBASE=(location.hostname==='localhost'||location.hostname==='127.0.0.1')?'/mp/':`https://cdn.jsdelivr.net/npm/@mediapipe/pose@${MPV}/`;
+let poseP=null;
+function loadPose(){return poseP||(poseP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=MPBASE+'pose.js';sc.crossOrigin='anonymous';
+ sc.onload=async()=>{try{const p=new Pose({locateFile:f=>MPBASE+f});p.setOptions({modelComplexity:1,smoothLandmarks:true,enableSegmentation:false,minDetectionConfidence:0.5,minTrackingConfidence:0.5});await p.initialize();ok(p);}catch(e){poseP=null;no(e);}};
+ sc.onerror=()=>{poseP=null;no(new Error('ما قدرت أحمّل نموذج التحليل — تأكد من الإنترنت'));};document.head.appendChild(sc);}));}
+const fmsg=(t,err)=>{const m=$('fMsg');m.textContent=t;m.classList.toggle('err',!!err);};
+let FA=null;// {frames,w,h,reps,side,cm}
+const ang=(a,b,c)=>{const v1=[a.x-b.x,a.y-b.y],v2=[c.x-b.x,c.y-b.y];const d=(v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2)||1);return Math.acos(Math.max(-1,Math.min(1,d)))*180/Math.PI;};
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+async function extractFrames(file){
+ const v=$('fv');const url=URL.createObjectURL(file);v.src=url;$('fStage').hidden=false;
+ await new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=()=>no(new Error('ما قدرت أفتح الفيديو'));});
+ try{await v.play();v.pause();}catch(e){}
+ const dur=Math.min(v.duration||0,60);if(!(dur>0))throw new Error('الفيديو فاضي');
+ const pose=await loadPose();let last=null;pose.onResults(r=>{last=r.poseLandmarks||null;});
+ const fps=10,frames=[];const N=Math.floor(dur*fps);
+ for(let i=0;i<=N;i++){const t=Math.min(i/fps,dur-0.04);
+  await new Promise(r=>{const h=()=>{v.removeEventListener('seeked',h);r();};v.addEventListener('seeked',h);v.currentTime=t;setTimeout(h,1500);});
+  last=null;await pose.send({image:v});frames.push({t,lm:last});
+  $('fProg').firstElementChild.style.width=Math.round(i/N*100)+'%';if(i%6===0)fmsg(`أحلل الفيديو… ${Math.round(i/N*100)}%`);}
+ return{frames,w:v.videoWidth,h:v.videoHeight,dur};
+}
+function computeForm(D,ex){
+ const{frames,w,h}=D;const ok=frames.filter(f=>f.lm);if(ok.length<8)throw new Error('ما لقيت جسم واضح في الفيديو — صوّر من الجنب والجسم كامل ظاهر');
+ const vis=i=>ok.reduce((a,f)=>a+(f.lm[i]?.visibility||0),0);
+ const L=vis(11)+vis(23)+vis(25)+vis(27),R=vis(12)+vis(24)+vis(26),side=L>=R+vis(28)?0:1;
+ const I=side?{S:12,H:24,K:26,A:28,W:16,He:30,T:32}:{S:11,H:23,K:25,A:27,W:15,He:29,T:31};
+ const P=(lm,i)=>({x:lm[i].x*w,y:lm[i].y*h});
+ let dirs=0;for(const f of ok){dirs+=Math.sign(P(f.lm,I.T).x-P(f.lm,I.He).x)||0;}const dir=dirs>=0?1:-1;
+ const raw=frames.map(f=>{if(!f.lm)return null;const S=P(f.lm,I.S),H=P(f.lm,I.H),K=P(f.lm,I.K),A=P(f.lm,I.A),W=P(f.lm,I.W);
+  return{t:f.t,S,H,K,A,W,wv:f.lm[I.W].visibility||0,hip:ang(S,H,K),knee:ang(H,K,A),lean:Math.atan2((S.x-H.x)*dir,H.y-S.y)*180/Math.PI,shin:Math.atan2((K.x-A.x)*dir,A.y-K.y)*180/Math.PI,body:dist(S,A)}});
+ // fill gaps + smooth
+ for(let i=0;i<raw.length;i++)if(!raw[i]){const p=raw.slice(0,i).reverse().find(Boolean);raw[i]=p?{...p,t:frames[i].t,gap:1}:null;}
+ const M=raw.filter(Boolean);const med=a=>{const b=[...a].sort((x,y)=>x-y);return b[b.length>>1];};const sm=k=>{const md=M.map((m,i)=>med(M.slice(Math.max(0,i-2),i+3).map(x=>x[k])));return md.map((v,i)=>{const a=md.slice(Math.max(0,i-1),i+2);return a.reduce((s,x)=>s+x,0)/a.length;});};
+ const sHip=sm('hip'),sKnee=sm('knee');M.forEach((m,i)=>{m.hipS=sHip[i];m.kneeS=sKnee[i];});
+ const sig=ex==='squat'?M.map(m=>m.kneeS):M.map(m=>m.hipS);
+ const stand=M.filter(m=>m.hip>160&&m.knee>160).map(m=>m.body).sort((a,b)=>a-b);const bodyPx=stand.length?stand[stand.length>>1]:Math.max(...M.map(m=>m.body));
+ const R0=calc();const hcm=R0?.ht||175;const cm=hcm*0.78/bodyPx;
+ const TOP=150,DOWN=140,reps=[];let state=sig[0]<DOWN?'down':'top',start=0,minI=0;
+ for(let i=0;i<sig.length;i++){
+  if(state==='top'){if(sig[i]>=TOP)start=i;if(sig[i]<DOWN){state='down';minI=i;}}
+  else{if(sig[i]<sig[minI])minI=i;if(sig[i]>=TOP){if(sig[minI]<TOP-25&&M[i].t-M[minI].t>=0.35&&(M[minI].t-M[start].t>=0.35||start===0))reps.push({s:start,b:minI,e:i,floor:start===0&&sig[0]<DOWN&&reps.length===0});state='top';start=i;}}
+ }
+ for(const r of reps){if(r.floor){const y0=M[r.b].W.y;let k=r.b;for(let q=r.b;q<r.e;q++){if(M[q].W.y>y0-0.02*bodyPx)k=q;if(y0-M[q].W.y>0.04*bodyPx)break;}r.b=k;}let j=r.e;const lim=M[r.e].t+0.6;while(j+1<M.length&&M[j+1].t<=lim)j++;let top=r.e;for(let k=r.e;k<=j;k++)if(M[k].hipS>M[top].hipS)top=k;r.top=top;
+  const B=M[r.b],T=M[top];r.botHip=B.hipS;r.botKnee=B.kneeS;r.botLean=B.lean;r.topHip=T.hipS;r.topLean=T.lean;r.down=r.floor?null:B.t-M[r.s].t;r.up=M[r.e].t-B.t;
+  const asc=M.slice(r.b,r.e+1);const good=asc.filter(m=>m.wv>0.6);if(good.length>=Math.max(3,asc.length*0.6)){const xs=good.map(m=>m.W.x-m.A.x).sort((a,b)=>a-b);const q=p=>xs[Math.min(xs.length-1,Math.floor(p*(xs.length-1)))];r.drift=(q(0.9)-q(0.1))*cm;}else r.drift=null;r.travel=Math.abs(B.W.y-M[r.e].W.y)*cm;r.speed=r.up>0?r.travel/100/r.up:null;
+  const early=asc.filter(m=>m.t<=B.t+r.up*0.4);if(early.length>1){const a=early[0],z=early[early.length-1];r.kneeGain=z.kneeS-a.kneeS;r.leanDrop=a.lean-z.lean;}
+  r.depth=B.H.y>=B.K.y-0.02*bodyPx;}
+ return{M,reps,cm,side,dir};
+}
+function feedback(F,ex){const out=[];const R=F.reps;
+ if(!R.length){out.push(['warn','ما قدرت أعدّ تكرارات — تأكد إن الفيديو من الجنب وفيه تكرار كامل (من تحت لفوق).']);return out;}
+ R.forEach((r,i)=>{const n=`التكرار ${i+1}`;let good=true;
+  if(ex!=='squat'&&r.topHip<160){out.push(['warn',`${n}: القفل ناقص (الورك ${Math.round(r.topHip)}°) — اعصر المؤخرة وقف مستقيم فوق.`]);good=false;}
+  if(r.topLean<-12){out.push(['warn',`${n}: تميل للخلف في القفل (${Math.round(-r.topLean)}°) — وقف مستقيم بدون ما ترجع ظهرك.`]);good=false;}
+  if(ex!=='squat'&&r.drift!=null&&r.drift>12){out.push(['warn',`${n}: البار يبعد عن جسمك (~${Math.round(r.drift)} سم أفقياً) — خلّه لاصق في الساق والفخذ.`]);good=false;}
+  if(ex==='rdl'&&r.botKnee<145){out.push(['warn',`${n}: ثني الركبة كبير (${Math.round(180-r.botKnee)}°) — في الـRDL الركبة شبه ثابتة (15–25°) والحركة من الورك.`]);good=false;}
+  if(ex==='rdl'&&r.botHip>120){out.push(['info',`${n}: النزول قصير (الورك ${Math.round(r.botHip)}°) — انزل لين تحس شد في الخلفية مع ظهر مستقيم.`]);good=false;}
+  if(ex!=='rdl'&&r.kneeGain>25&&r.leanDrop<5){out.push(['warn',`${n}: الورك يطلع قبل الصدر — الركبة انفردت ${Math.round(r.kneeGain)}° والجذع ما تغيّر. ادفع الأرض بالرجلين وارفع الصدر مع الورك.`]);good=false;}
+  if(ex==='squat'&&!r.depth){out.push(['warn',`${n}: العمق فوق الموازي — انزل لين يصير الورك على مستوى الركبة أو تحتها.`]);good=false;}
+  if(ex==='squat'&&r.botLean>55){out.push(['info',`${n}: ميلان الجذع كبير تحت (${Math.round(r.botLean)}°).`]);}
+  if(good)out.push(['ok',`${n}: ممتاز ✓`]);});
+ if(R.length>=3){const b=R.map(r=>ex==='squat'?r.botKnee:r.botHip);const mu=b.reduce((a,x)=>a+x,0)/b.length;const sd=Math.sqrt(b.reduce((a,x)=>a+(x-mu)**2,0)/b.length);
+  if(sd>8)out.push(['info',`عمق التكرارات مو ثابت (فرق ±${Math.round(sd)}°) — حاول كل تكرار بنفس المدى.`]);}
+ const ups=R.map(r=>r.up);if(R.length>=3&&ups[ups.length-1]>ups[0]*1.6)out.push(['info',`آخر تكرار أبطأ بـ${Math.round((ups[ups.length-1]/ups[0]-1)*100)}% من الأول — قريب من الفشل، وزنك مناسب لهالعدد.`]);
+ return out;}
+function renderForm(F,ex){const R=F.reps;const fb=feedback(F,ex);
+ const nm={dead:'ديد ليفت',rdl:'RDL',squat:'سكوات'}[ex];
+ $('fOut').innerHTML=`<div class="hero2" style="grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;gap:8px;margin-top:12px"><div class="sv"><b>${R.length}</b><small>تكرارات</small></div><div class="sv"><b>${R.length?(R.reduce((a,r)=>a+r.up,0)/R.length).toFixed(1):'—'}ث</b><small>متوسط الطلوع</small></div><div class="sv"><b>${fb.filter(x=>x[0]==='ok').length}/${R.length}</b><small>تكرارات نظيفة</small></div></div>
+ <ul class="fb">${fb.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('')}</ul>
+ ${R.length?`<div class="scroll"><table class="rt"><thead><tr><th>#</th><th>نزول</th><th>طلوع</th><th>${ex==='squat'?'الركبة تحت':'الورك تحت'}</th><th>ثني الركبة</th><th>ميلان الجذع</th><th>انحراف البار</th><th>سرعة*</th></tr></thead><tbody>${R.map((r,i)=>`<tr><td>${i+1}</td><td>${r.down==null?'—':r.down.toFixed(1)+'ث'}</td><td>${r.up.toFixed(1)}ث</td><td>${Math.round(ex==='squat'?r.botKnee:r.botHip)}°</td><td>${Math.round(180-r.botKnee)}°</td><td>${Math.round(r.botLean)}°</td><td>${r.drift==null?'—':Math.round(r.drift)+' سم'}</td><td>${r.speed?r.speed.toFixed(2):'—'}</td></tr>`).join('')}</tbody></table></div>
+ <p class="note">* السرعة بالمتر/ثانية وانحراف البار بالسنتيمتر <b>تقدير</b> — محسوبة من مكان اليد ومن طولك (${calc()?.ht||175} سم). الزوايا من نموذج MediaPipe وأدق شي لما التصوير جانبي تماماً.</p>
+ <button type="button" class="addbtn" id="fLog">سجّل ${R.length} تكرارات ${nm} في تمرين اليوم</button>`:''}`;
+ const b=$('fLog');if(b)b.onclick=()=>{const w=+$('fW').value||S.logs[ex]||0;const k=ex;const name=EX[k]?EX[k][0]:nm;putSets(k,name,setsOf(entry(k)).concat([[w,R.length]]));save();b.textContent='انسجل ✓';b.disabled=true;renderTrain();};
+}
+// overlay on playback
+function drawOverlay(){const v=$('fv'),c=$('fc');if(!FA||!FA.F)return;const r=v.getBoundingClientRect();const dpr=devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
+ const sc=Math.min(r.width/FA.w,r.height/FA.h),ox=(r.width-FA.w*sc)/2,oy=(r.height-FA.h*sc)/2;const X=p=>[(ox+p.x*sc)*dpr,(oy+p.y*sc)*dpr];
+ const M=FA.F.M;let i=0;for(let k=0;k<M.length;k++)if(Math.abs(M[k].t-v.currentTime)<Math.abs(M[i].t-v.currentTime))i=k;const m=M[i];if(!m)return;
+ const rp=FA.F.reps.find(r=>i>=r.s&&i<=Math.max(r.e,r.top||r.e));
+ if(rp){g.strokeStyle='rgba(77,163,255,.9)';g.lineWidth=3*dpr;g.beginPath();for(let k=rp.s;k<=i;k++){const[x,y]=X(M[k].W);k===rp.s?g.moveTo(x,y):g.lineTo(x,y);}g.stroke();}
+ g.strokeStyle='#ff5a1f';g.lineWidth=4*dpr;g.lineCap='round';g.beginPath();[[m.S,m.H],[m.H,m.K],[m.K,m.A],[m.S,m.W]].forEach(([a,b])=>{const[x1,y1]=X(a),[x2,y2]=X(b);g.moveTo(x1,y1);g.lineTo(x2,y2);});g.stroke();
+ g.fillStyle='#fff';[m.S,m.H,m.K,m.A,m.W].forEach(p=>{const[x,y]=X(p);g.beginPath();g.arc(x,y,5*dpr,0,7);g.fill();});
+ g.font=`700 ${14*dpr}px "IBM Plex Sans Arabic",sans-serif`;const lab=(p,t)=>{const[x,y]=X(p);g.fillStyle='rgba(0,0,0,.6)';const tw=g.measureText(t).width;g.fillRect(x+10*dpr,y-12*dpr,tw+10*dpr,20*dpr);g.fillStyle='#fff';g.fillText(t,x+15*dpr,y+3*dpr);};
+ lab(m.H,'ورك '+Math.round(m.hip)+'°');lab(m.K,'ركبة '+Math.round(m.knee)+'°');
+ const ri=FA.F.reps.indexOf(rp);g.fillStyle='rgba(0,0,0,.6)';g.fillRect(8*dpr,8*dpr,150*dpr,30*dpr);g.fillStyle='#fff';g.fillText(rp?`تكرار ${ri+1} من ${FA.F.reps.length}`:`${FA.F.reps.length} تكرارات`,16*dpr,28*dpr);
+}
+(function loop(){if(FA&&!$('fv').paused)drawOverlay();requestAnimationFrame(loop);})();
+$('fv').addEventListener('seeked',()=>{if(FA&&!FA.busy)drawOverlay();});$('fv').addEventListener('loadeddata',()=>{if(FA)drawOverlay();});
+$('fIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const ex=$('fEx').value;
+ FA={busy:true};$('fOut').innerHTML='';$('fProg').hidden=false;fmsg('أحمّل نموذج التحليل… (أول مرة ياخذ ثواني)');
+ try{const D=await extractFrames(f);fmsg('أحسب الزوايا والتكرارات…');const F=computeForm(D,ex);FA={F,D,w:D.w,h:D.h,busy:false};
+  $('fProg').hidden=true;fmsg(`خلص ✓ — شغّل الفيديو تشوف التحليل فوقه.`);renderForm(F,ex);$('fv').currentTime=0;drawOverlay();window.__FA=FA;}
+ catch(err){FA=null;$('fProg').hidden=true;fmsg('ما قدرت أحلل: '+err.message,1);}});
+$('fEx').addEventListener('change',()=>{if(FA&&FA.D){try{const ex=$('fEx').value;FA.F=computeForm(FA.D,ex);renderForm(FA.F,ex);drawOverlay();}catch(e){fmsg(e.message,1);}}});
+
 /* ---------- MY PLAN + SESSION ---------- */
 const uid=()=>Math.random().toString(36).slice(2,9);
 function keyFor(name){const t=' '+norm(name)+' ';for(const[k,a]of EXN)if(t.includes(a))return k;return 'x:'+norm(name).slice(0,30);}
