@@ -48,7 +48,7 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--acc);outli
 .goal{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 8px;font:inherit;cursor:pointer;text-align:start;min-height:64px}
 .goal b{display:block;font-size:14px}.goal span{font-size:13px;color:var(--mut);white-space:nowrap}
 .goal[aria-pressed=true]{border-color:var(--acc);background:var(--acc2)}
-.pace{margin-top:14px}[hidden]{display:none!important}
+.pace{margin-top:14px}.plan{margin-top:12px;font-size:14px}.plan table{width:100%;border-collapse:collapse;margin-top:8px}.plan th,.plan td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line)}.plan th{font-size:12px;color:var(--mut);font-weight:500}.plan tr[data-v]{cursor:pointer}.plan tr.on td{color:var(--acc);font-weight:700}.plan .sum{background:var(--bg);border-radius:12px;padding:12px;margin-top:10px;line-height:1.8}.plan .sum strong{font-size:22px;font-family:"IBM Plex Sans Arabic"}.plan .warn{color:#d9480f;margin-top:8px;line-height:1.7}[hidden]{display:none!important}
 .mac{margin-top:18px}
 .m{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:10px;align-items:center;margin:8px 0;font-size:15px}
 .bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:7px}
@@ -299,6 +299,10 @@ input,select,textarea{background:var(--card2);border:1px solid var(--line);borde
     <label class="pace" id="paceWrap">سرعة التغيير
       <select id="pace"></select>
     </label>
+    <div id="planWrap" hidden>
+      <label class="pace">الوزن المستهدف (كجم)<input id="gw" type="number" inputmode="decimal" min="35" max="250" step="0.1" placeholder="مثلاً 75"></label>
+      <div class="plan" id="plan"></div>
+    </div>
     <div class="split" id="split"></div>
     <div class="mac" id="mac"></div>
     <p class="note" id="meta"></p>
@@ -480,13 +484,13 @@ input,select,textarea{background:var(--card2);border:1px solid var(--line);borde
 <script>
 {
 const $=id=>document.getElementById(id);
-const S={sex:'m',days:4,goal:'recomp',pace:{cut:0.5,bulk:0.25},meals:4,dayType:'train',mopt:{},tday:0,logs:{},flog:{},custom:[],ai:{prov:'gemini',key:'',model:''},wlog:{},weights:{},chat:[],wnotes:{},myplan:null,tdayId:'',editing:false};
+const S={sex:'m',days:4,goal:'recomp',pace:{cut:0.5,bulk:0.25},gw:{cut:null,bulk:null},meals:4,dayType:'train',mopt:{},tday:0,logs:{},flog:{},custom:[],ai:{prov:'gemini',key:'',model:''},wlog:{},weights:{},chat:[],wnotes:{},myplan:null,tdayId:'',editing:false};
 const GOALS=[
  {k:'cut',n:'تنشيف',d:'نزول دهون'},
  {k:'recomp',n:'ريكومب',d:'دهون↓ عضل↑'},
  {k:'maint',n:'ثبات',d:'محافظة'},
  {k:'bulk',n:'زيادة',d:'بناء عضل'}];
-const PACES={cut:[[0.25,'هادئ — 0.25 كجم/أسبوع'],[0.5,'متوسط — 0.5 كجم/أسبوع'],[0.75,'سريع — 0.75 كجم/أسبوع']],
+const PACES={cut:[[0.25,'هادئ — 0.25 كجم/أسبوع'],[0.5,'متوسط — 0.5 كجم/أسبوع'],[0.75,'سريع — 0.75 كجم/أسبوع'],[1,'قاسي — 1 كجم/أسبوع']],
  bulk:[[0.15,'نظيف جداً — 0.15 كجم/أسبوع'],[0.25,'نظيف — 0.25 كجم/أسبوع'],[0.4,'أسرع — 0.4 كجم/أسبوع']]};
 const KCAL_KG=7700;
 const r10=x=>Math.round(x/10)*10;
@@ -503,9 +507,34 @@ function calc(){
  const bmr=hasBf?(mif+katch)/2:mif;
  const tdee=bmr*act;
  const cutDef=S.pace.cut*KCAL_KG/7,bulkSur=S.pace.bulk*KCAL_KG/7;
- const t={cut:tdee-cutDef,recomp:tdee*0.95,maint:tdee,bulk:tdee+bulkSur};
- const floor=S.sex==='m'?1500:1200;t.cut=Math.max(t.cut,floor,bmr*1.0);
- return{age,ht,wt,bf:hasBf?bf:null,lbm,mif,katch,bmr,tdee,t};
+ const t={cut:tdee-cutDef,recomp:tdee*0.95,maint:tdee,bulk:tdee+bulkSur};const floor=S.sex==='m'?1500:1200;
+ t.cut=Math.max(t.cut,floor,bmr*1.0);
+ return{age,ht,wt,bf:hasBf?bf:null,lbm,mif,katch,bmr,tdee,t,floor};
+}
+
+// kcal/day and the real weekly change for a pace (cut is clamped by the safe floor)
+function paceKcal(R,goal,v){return goal==='cut'?Math.max(R.tdee-v*KCAL_KG/7,R.floor,R.bmr):R.tdee+v*KCAL_KG/7;}
+function renderPlan(R){
+ const w=$('planWrap'),g=S.goal;if(g!=='cut'&&g!=='bulk'){w.hidden=true;return;}w.hidden=false;
+ const gi=$('gw');if(document.activeElement!==gi)gi.value=S.gw[g]??'';
+ const gw=parseFloat(S.gw[g]),out=$('plan');
+ const need=g==='cut'?R.wt-gw:gw-R.wt;
+ if(!(gw>0)){out.innerHTML='<p class="note">اكتب الوزن اللي تبي توصله، ويطلع لك كم أسبوع تحتاج مع كل سرعة.</p>';return;}
+ if(need<=0){out.innerHTML=`<p class="warn">${g==='cut'?'الوزن المستهدف لازم يكون أقل من وزنك الحالي للتنشيف.':'الوزن المستهدف لازم يكون أعلى من وزنك الحالي للزيادة.'}</p>`;return;}
+ const bmi=gw/((R.ht/100)**2);
+ if(g==='cut'&&bmi<18.5){out.innerHTML=`<p class="warn">الوزن المستهدف يعطيك مؤشر كتلة ${bmi.toFixed(1)} (أقل من 18.5 = نقص وزن). ما نحسب خطة لهالهدف — اختر وزن أعلى، أو استشر مختص.</p>`;return;}
+ const rows=PACES[g].map(([v,t])=>{const k=paceKcal(R,g,v),wk=Math.abs(k-R.tdee)*7/KCAL_KG,weeks=need/wk;return{v,t:t.split(' — ')[0],k,wk,weeks,clamped:g==='cut'&&wk<v-0.01};});
+ const fw=x=>x<1?'أقل من أسبوع':Math.round(x)+' أسبوع';
+ out.innerHTML=`<table><tr><th>الخطة</th><th>سعرات/يوم</th><th>${g==='cut'?'نزول':'زيادة'}/أسبوع</th><th>المدة</th></tr>`+rows.map(r=>`<tr data-v="${r.v}" class="${r.v===S.pace[g]?'on':''}"><td>${r.t}</td><td>${r10(r.k).toLocaleString('en')}</td><td>${r.wk.toFixed(2)} كجم</td><td>${fw(r.weeks)}</td></tr>`).join('')+'</table>';
+ const r=rows.find(x=>x.v===S.pace[g])||rows[0];
+ const lo=Math.max(1,Math.round(r.weeks)),hi=Math.max(lo,Math.round(r.weeks*1.2));
+ const breaks=g==='cut'&&r.weeks>12?Math.floor(r.weeks/10):0;
+ const end=new Date(Date.now()+(hi+breaks)*7*864e5).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'long',year:'numeric'});
+ let h=`<div class="sum">خطة «${r.t}»: ${g==='cut'?'تنزل':'تزيد'} <b>${need.toFixed(1)} كجم</b><br><strong>${lo===hi?lo:lo+'–'+hi} أسبوع</strong>${breaks?` + ${breaks} أسبوع ثبات (استراحة دايت)`:''}<br>تقريباً تخلص حول <b>${end}</b>.<br><span style="color:var(--mut);font-size:13px">تقدير: الرقم الأقل حسابي، والأعلى يحسب إن النزول يبطأ مع الوقت (التكيّف). ثبّت وزنك أسبوعياً وعدّل.</span></div>`;
+ if(r.clamped)h+=`<p class="warn">السعرات وصلت الحد الأدنى الآمن (${r10(Math.max(R.floor,R.bmr)).toLocaleString('en')})، فالسرعة الفعلية ${r.wk.toFixed(2)} كجم/أسبوع مو ${r.v}.</p>`;
+ if(g==='cut'&&(r.v>=1||r.wk>R.wt*0.01))h+=`<p class="warn">خطة قاسية: لا تطولها أكثر من 4–6 أسابيع متواصلة. خطر خسارة عضل، تعب، ونزول أداء في التمرين. خلّ البروتين عالي ولا توقف الحديد.${r.weeks>6?' مدتك أطول من كذا، فالأفضل: 4–6 أسابيع قاسي، بعدها كمّل بخطة «متوسط».':''}</p>`;
+ if(breaks)h+=`<p class="note">لأن الخطة أطول من 12 أسبوع: خذ أسبوع على سعرات الثبات (${r10(R.tdee).toLocaleString('en')}) كل 8–12 أسبوع، يخفف التعب والتكيّف.</p>`;
+ out.innerHTML+=h;
 }
 
 function macros(kcal,R,goal){
@@ -550,7 +579,7 @@ function render(){
   return `<div class="m"><span>${n}</span><div class="bar"><i style="width:${pc}%;background:${col}"></i></div><em>${gm} جم · ${pc}%</em></div>`}).join('')+
   `<div class="m"><span style="color:var(--mut)">بروتين/كجم</span><span></span><em>${(M.p/R.wt).toFixed(1)} جم</em></div>`;
  $('meta').innerHTML=`الأيض الأساسي (BMR): <b>${r10(R.bmr).toLocaleString('en')}</b> · سعرات الثبات (TDEE): <b>${r10(R.tdee).toLocaleString('en')}</b>${R.lbm?` · الكتلة الصافية: <b>${R.lbm.toFixed(1)} كجم</b>`:''}<br>المعادلة: ${R.bf?'متوسط Mifflin-St Jeor و Katch-McArdle':'Mifflin-St Jeor'}. الأرقام <b>تقدير</b> (هامش ±10%) — راقب وزنك أسبوعين وعدّل 100–150 سعرة حسب النتيجة.`;
- drawRuler(R);save();
+ renderPlan(R);drawRuler(R);save();
 }
 
 load();
@@ -561,6 +590,8 @@ $('sex').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.days=+b.dataset.v;document.querySelectorAll('#days button').forEach(x=>x.setAttribute('aria-pressed',x===b));render();});
 $('goals').addEventListener('click',e=>{const b=e.target.closest('.goal');if(!b)return;S.goal=b.dataset.k;render();});
 $('pace').addEventListener('change',e=>{S.pace[S.goal]=+e.target.value;render();});
+$('gw').addEventListener('input',e=>{S.gw[S.goal]=e.target.value===''?null:+e.target.value;render();});
+$('plan').addEventListener('click',e=>{const tr=e.target.closest('tr[data-v]');if(!tr)return;S.pace[S.goal]=+tr.dataset.v;render();});
 const ro=new ResizeObserver(()=>{const R=calc();if(R)drawRuler(R);});ro.observe($('ruler'));
 render();
 
