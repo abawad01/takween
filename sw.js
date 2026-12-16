@@ -1,5 +1,5 @@
 // Offline cache for تكوين. Bump VERSION on every release so phones pick up the update.
-const VERSION = 'takween-v19';
+const VERSION = 'takween-v20';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -31,6 +31,15 @@ self.addEventListener('fetch', e => {
         return res;
       }))
     );
+    return;
+  }
+
+  // Pose model files (big, never change): cache first.
+  if (url.pathname.includes('/mp/')) {
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)).catch(() => {}); }
+      return res;
+    })));
     return;
   }
 
